@@ -1,0 +1,7 @@
+-enable-bytecode-obfuscation
+-enable-toplevel-obfuscation
+-enable-export-obfuscation
+-enable-filename-obfuscation
+-compact
+-remove-log
+-keep-file-name

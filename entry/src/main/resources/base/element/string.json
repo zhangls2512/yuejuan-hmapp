@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "EntryAbility_label",
+      "value": "轩铭阅卷"
+    },
+    {
+      "name": "DISTRIBUTED_DATASYNC_reason",
+      "value": "用于在可信设备间同步数据。"
+    },
+    {
+      "name": "WRITE_PASTEBOARD_reason",
+      "value": "用于写入数据到剪贴板，便于在外部环境使用。"
+    }
+  ]
+}

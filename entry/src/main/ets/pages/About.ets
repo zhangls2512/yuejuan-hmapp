@@ -1,0 +1,754 @@
+import { common } from '@kit.AbilityKit'
+import { commentManager, updateManager } from '@kit.AppGalleryKit'
+import { LengthMetrics, promptAction } from '@kit.ArkUI'
+import { call } from '@kit.TelephonyKit'
+import { hdsMaterial, HdsNavDestination, HdsNavDestinationTitleMode, ScrollEffectType } from '@kit.UIDesignKit'
+import openLink from '../common/Openlink'
+import copy from '../common/Pasteboard'
+import { Param } from './Webview'
+
+@Builder
+export function AboutBuilder() {
+  About()
+}
+
+@ComponentV2
+struct About {
+  @Local hasUpdate: number = -1
+  @Local updateLoading: boolean = false
+  UIContext = this.getUIContext()
+  context = this.UIContext.getHostContext() as common.UIAbilityContext
+  pageInfos = new NavPathStack()
+
+  build() {
+    HdsNavDestination() {
+      List() {
+        ListItem()
+          .margin({
+            top: 64
+          })
+        ListItem() {
+          Column() {
+            Image($r('app.media.foreground'))
+              .height(80)
+              .width(80)
+              .gesture(
+                TapGesture({
+                  count: 2
+                })
+                  .onAction(async () => {
+                    const promptAction = this.UIContext.getPromptAction()
+                    const data = await promptAction.showActionMenu({
+                      title: '调试',
+                      buttons: [
+                        {
+                          text: '设置',
+                          color: $r('sys.color.font_primary')
+                        },
+                        {
+                          text: '信息',
+                          color: $r('sys.color.font_primary')
+                        }
+                      ]
+                    })
+                    if (data.index === 0) {
+                      this.pageInfos.pushPath({
+                        name: 'Debugsetting'
+                      })
+                    }
+                    if (data.index === 1) {
+                      this.pageInfos.pushPath({
+                        name: 'Debuginfo'
+                      })
+                    }
+                  })
+              )
+            Text($r('app.string.app_name'))
+              .fontSize($r('sys.float.ohos_id_text_size_dialog_tittle'))
+              .fontWeight(FontWeight.Bold)
+              .margin({
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+              })
+          }
+          .width('100%')
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+        })
+
+        ListItem() {
+          Column() {
+            Row() {
+              Column() {
+                Text('版本信息')
+                  .fontWeight(FontWeight.Medium)
+                Text($r('app.string.app_version'))
+                  .fontColor($r('sys.color.font_secondary'))
+                  .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                  .margin({
+                    top: $r('sys.float.ohos_id_text_margin_vertical')
+                  })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              .margin({
+                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+              })
+
+              if (!this.updateLoading) {
+                if (this.hasUpdate === -1) {
+                  Text('检查更新')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                    })
+                }
+                if (this.hasUpdate === updateManager.UpdateAvailableCode.LATER_VERSION_NOT_EXIST) {
+                  Text('已是最新版本')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                    })
+                }
+                if (this.hasUpdate === updateManager.UpdateAvailableCode.LATER_VERSION_EXIST) {
+                  Text('有新版本')
+                    .fontColor($r('sys.color.font_emphasize'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                    })
+                }
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              if (this.updateLoading) {
+                LoadingProgress()
+                  .height(20)
+                  .width(20)
+              }
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(async () => {
+              try {
+                if (this.hasUpdate !== updateManager.UpdateAvailableCode.LATER_VERSION_EXIST) {
+                  this.updateLoading = true
+                  const res = await updateManager.checkAppUpdate(this.context)
+                  this.updateLoading = false
+                  this.hasUpdate = res.updateAvailable
+                  if (res.updateAvailable === updateManager.UpdateAvailableCode.LATER_VERSION_EXIST) {
+                    await updateManager.showUpdateDialog(this.context)
+                  }
+                }
+                if (this.hasUpdate === updateManager.UpdateAvailableCode.LATER_VERSION_EXIST) {
+                  await updateManager.showUpdateDialog(this.context)
+                }
+              } catch (err) {
+                this.updateLoading = false
+                this.hasUpdate = -1
+                await promptAction.openToast({
+                  message: '发生错误，错误码：' + err.code + (err.message ? '，错误信息：' + err.message : '')
+                })
+              }
+            })
+
+            Divider()
+              .padding({
+                left: 12,
+                right: 12
+              })
+            Row() {
+              Column() {
+                Text('邀请测试')
+                  .fontWeight(FontWeight.Medium)
+                Text('https://appgallery.huawei.com/apptest/待补充')
+                  .fontColor($r('sys.color.font_secondary'))
+                  .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                  .margin({
+                    top: $r('sys.float.ohos_id_text_margin_vertical')
+                  })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              .margin({
+                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+              })
+
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(async () => {
+              await openLink(this.context, 'https://appgallery.huawei.com/apptest/待补充')
+            })
+
+            Divider()
+              .padding({
+                left: 12,
+                right: 12
+              })
+            Row() {
+              Column() {
+                Text('更新日志')
+                  .fontWeight(FontWeight.Medium)
+                Text('https://www.zhangls2512.cn/product/updatelog/yuejuan')
+                  .fontColor($r('sys.color.font_secondary'))
+                  .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                  .margin({
+                    top: $r('sys.float.ohos_id_text_margin_vertical')
+                  })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              .margin({
+                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+              })
+
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(() => {
+              this.pageInfos.pushPath({
+                name: 'Webview',
+                param: {
+                  url: 'https://www.zhangls2512.cn/product/updatelog/yuejuan',
+                  trust: true
+                } as Param
+              })
+            })
+
+            Divider()
+              .padding({
+                left: 12,
+                right: 12
+              })
+            Row() {
+              Text('应用详情')
+                .fontWeight(FontWeight.Medium)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(async () => {
+              await this.context.openLink('https://appgallery.huawei.com/app/detail?id=com.zhangxm.yuejuan')
+            })
+
+            Divider()
+              .padding({
+                left: 12,
+                right: 12
+              })
+            Row() {
+              Text('评论应用')
+                .fontWeight(FontWeight.Medium)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(async () => {
+              await this.context.openLink(
+                'https://appgallery.huawei.com/app/detail?id=com.zhangxm.yuejuan&action=write-review')
+            })
+
+            Divider()
+              .padding({
+                left: 12,
+                right: 12
+              })
+            Row() {
+              Text('意见反馈')
+                .fontWeight(FontWeight.Medium)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(() => {
+              this.pageInfos.pushPath({
+                name: 'Feedback'
+              })
+            })
+          }
+          .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+          .borderRadius($r('sys.float.ohos_id_corner_radius_default_l'))
+          .padding($r('sys.float.ohos_id_corner_radius_mark'))
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
+
+        ListItem() {
+          Column() {
+            Text('人工客服')
+              .fontColor($r('sys.color.font_secondary'))
+              .fontSize($r('sys.float.ohos_id_text_size_body2'))
+              .fontWeight(FontWeight.Medium)
+              .margin({
+                bottom: 6,
+                left: 12,
+                right: 12
+              })
+            Column() {
+              Row() {
+                Column() {
+                  Text('电话')
+                    .fontWeight(FontWeight.Medium)
+                  Text('18846496985')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await call.makeCall('18846496985')
+              })
+
+              Divider()
+                .padding({
+                  left: 12,
+                  right: 12
+                })
+              Row() {
+                Column() {
+                  Text('邮箱')
+                    .fontWeight(FontWeight.Medium)
+                  Text('2300990296@qq.com')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await this.context.startAbilityByType('mail', {
+                  email: ['2300990296@qq.com']
+                }, {
+                  onError: () => {
+                  }
+                })
+              })
+
+              Divider()
+                .padding({
+                  left: 12,
+                  right: 12
+                })
+              Row() {
+                Column() {
+                  Text('微信')
+                    .fontWeight(FontWeight.Medium)
+                  Text('gerenyinsi_z07x17m')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await copy(this.context, this.UIContext, 'gerenyinsi_z07x17m')
+              })
+            }
+            .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+            .borderRadius($r('sys.float.ohos_id_corner_radius_default_l'))
+            .padding($r('sys.float.ohos_id_corner_radius_mark'))
+          }
+          .alignItems(HorizontalAlign.Start)
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
+
+        ListItem() {
+          Column() {
+            Text('媒体')
+              .fontColor($r('sys.color.font_secondary'))
+              .fontSize($r('sys.float.ohos_id_text_size_body2'))
+              .fontWeight(FontWeight.Medium)
+              .margin({
+                bottom: 6,
+                left: 12,
+                right: 12
+              })
+            Column() {
+              Row() {
+                Column() {
+                  Text('官网')
+                    .fontWeight(FontWeight.Medium)
+                  Text('https://www.zhangls2512.cn/index')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await openLink(this.context, 'https://www.zhangls2512.cn/index')
+              })
+
+              Divider()
+                .padding({
+                  left: 12,
+                  right: 12
+                })
+              Row() {
+                Column() {
+                  Text('哔哩哔哩')
+                    .fontWeight(FontWeight.Medium)
+                  Text('https://space.bilibili.com/448824492')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await openLink(this.context, 'https://space.bilibili.com/448824492')
+              })
+
+              Divider()
+                .padding({
+                  left: 12,
+                  right: 12
+                })
+              Row() {
+                Column() {
+                  Text('Gitcode')
+                    .fontWeight(FontWeight.Medium)
+                  Text('https://gitcode.com/zhangls2512/yuejuan-hmapp')
+                    .fontColor($r('sys.color.font_secondary'))
+                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
+                    .margin({
+                      top: $r('sys.float.ohos_id_text_margin_vertical')
+                    })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+
+                Image($r('app.media.right'))
+                  .fillColor($r('sys.color.icon_fourth'))
+                  .height(12)
+                  .width(12)
+              }
+              .borderRadius(12)
+              .padding(12)
+              .stateStyles({
+                normal: {
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                },
+                hovered: {
+                  .backgroundColor($r('sys.color.interactive_hover'))
+                },
+                pressed: {
+                  .backgroundColor($r('sys.color.interactive_pressed'))
+                }
+              })
+              .onClick(async () => {
+                await openLink(this.context, 'https://gitcode.com/zhangls2512/yuejuan-hmapp')
+              })
+            }
+            .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+            .borderRadius($r('sys.float.ohos_id_corner_radius_default_l'))
+            .padding($r('sys.float.ohos_id_corner_radius_mark'))
+          }
+          .alignItems(HorizontalAlign.Start)
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
+
+        ListItem() {
+          Column() {
+            Text('资质证照')
+              .fontColor($r('sys.color.font_emphasize'))
+              .fontSize($r('sys.float.ohos_id_text_size_body3'))
+              .onClick(() => {
+                this.pageInfos.pushPath({
+                  name: 'License'
+                })
+              })
+            Text('版权所有 ©️ ' + new Date().getFullYear() + ' 张轩铭 保留一切权利')
+              .fontColor($r('sys.color.font_secondary'))
+              .fontSize($r('sys.float.ohos_id_text_size_body3'))
+              .margin({
+                top: $r('sys.float.ohos_id_text_margin_vertical')
+              })
+          }
+          .width('100%')
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
+
+        ListItem()
+          .margin({
+            bottom: 28
+          })
+      }
+      .padding({
+        left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),
+        right: $r('sys.float.ohos_id_elements_margin_horizontal_l')
+      })
+    }
+    .backgroundColor($r('app.color.sheet_background'))
+    .recoverable(true)
+    .titleBar({
+      padding: {
+        end: LengthMetrics.vp(60)
+      },
+      style: {
+        scrollEffectOpts: {
+          scrollEffectType: ScrollEffectType.IMMERSIVE_GRADIENT_BLUR
+        },
+        originalStyle: {
+          contentStyle: {
+            titleStyle: {
+              mainTitleColor: $r('sys.color.font_primary')
+            },
+            backIconStyle: {
+              iconColor: $r('sys.color.icon_primary')
+            }
+          }
+        },
+        thermoCtrl: true,
+        systemMaterialEffect: {
+          materialType: hdsMaterial.MaterialType.ADAPTIVE,
+          materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+        }
+      },
+      content: {
+        title: {
+          mainTitle: '关于'
+        }
+      }
+    })
+    .titleMode(HdsNavDestinationTitleMode.MODAL)
+    .onReady(async (context) => {
+      this.pageInfos = context.pathStack
+      try {
+        await commentManager.showCommentDialog(this.context)
+      } catch {
+      }
+    })
+  }
+}
