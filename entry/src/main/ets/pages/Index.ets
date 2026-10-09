@@ -12,6 +12,7 @@ import {
   HdsTabsController,
   ScrollEffectType
 } from '@kit.UIDesignKit'
+import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
 import Accountlist from './Accountlist'
 import Cleardata from './Cleardata'
@@ -23,6 +24,7 @@ import Uploaderrorlog from './Uploaderrorlog'
 @ComponentV2
 struct Index {
   @Provider() isShowUploaderrorlogSheet: boolean = false
+  @Local type: string = ''
   @Local errorType: string = ''
   @Local errorObject: string = ''
   @Local backgroundImagePixelMap: PixelMap | undefined = undefined
@@ -34,6 +36,11 @@ struct Index {
   context = this.UIContext.getHostContext() as common.UIAbilityContext
   controller = new HdsTabsController()
 
+  async get() {
+    this.backgroundImagePixelMap = await this.getBackgroundImage()
+    await this.refreshType()
+  }
+
   async getBackgroundImage() {
     const backgroundImagePath = this.context.filesDir + '/media/backgroundimage.png'
     const res = fileIo.accessSync(backgroundImagePath)
@@ -44,6 +51,25 @@ struct Index {
       return backgroundImagePixelMap
     }
     return
+  }
+
+  async refreshType() {
+    const accountInfo = await getAccountInfo()
+    if (accountInfo) {
+      const type = accountInfo.type
+      if (!type) {
+        this.type = ''
+      }
+      if (type === 'admin') {
+        this.type = accountInfo.schoolId ? '学校管理员' : '联考管理员'
+      }
+      if (type === 'teacher') {
+        this.type = '老师'
+      }
+      if (type === 'student') {
+        this.type = '学生'
+      }
+    }
   }
 
   @Builder
@@ -88,36 +114,6 @@ struct Index {
         }) {
           TabContent() {
             HdsNavigation() {
-              Accountlist()
-                .padding({
-                  top: 56
-                })
-            }
-            .hideBackButton(true)
-            .mode(NavigationMode.Stack)
-            .padding({
-              top: 36
-            })
-            .recoverable(true)
-            .titleBar({
-              content: {
-                title: {
-                  mainTitle: '账号'
-                }
-              }
-            })
-            .titleMode(HdsNavigationTitleMode.MINI)
-          }
-          .tabBar(this.tabBuilder(0, $r('app.media.setting'), '账号'))
-          .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
-            preferType: this.preferType,
-            title: {
-              title: '消息通知'
-            }
-          })
-
-          TabContent() {
-            HdsNavigation() {
               Me()
             }
             .hideBackButton(true)
@@ -152,7 +148,306 @@ struct Index {
             })
             .titleMode(HdsNavigationTitleMode.MINI)
           }
-          .tabBar(this.tabBuilder(1, $r('app.media.me'), '我的'))
+          .tabBar(this.tabBuilder(0, $r('app.media.me'), '我的'))
+          .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+            preferType: this.preferType,
+            title: {
+              title: '消息通知'
+            }
+          })
+
+          if (this.type === '学校管理员') {
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '账号'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '账号'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '班级'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '班级'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '考试'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '考试'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '题目'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(4, $r('app.media.setting'), '题目'))
+          }
+          if (this.type === '联考管理员') {
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '账号'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '账号'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '考试'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '考试'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '题目'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '题目'))
+          }
+          if (this.type === '老师') {
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '考试'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '考试'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '阅卷'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '阅卷'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '成绩'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '成绩'))
+          }
+          if (this.type === '学生') {
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '成绩'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '成绩'))
+
+            TabContent() {
+              HdsNavigation() {
+                Accountlist()
+                  .padding({
+                    top: 56
+                  })
+              }
+              .hideBackButton(true)
+              .mode(NavigationMode.Stack)
+              .padding({
+                top: 36
+              })
+              .recoverable(true)
+              .titleBar({
+                content: {
+                  title: {
+                    mainTitle: '考试'
+                  }
+                }
+              })
+              .titleMode(HdsNavigationTitleMode.MINI)
+            }
+            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '考试'))
+          }
         }
         .barBackgroundBlurStyle(BlurStyle.Regular)
         .barFloatingStyle({
@@ -181,41 +476,251 @@ struct Index {
       }
       if (deviceInfo.deviceType === '2in1') {
         Row() {
-          HdsSideMenu({
-            items: [
-              new HdsSideMenuMainItem({
-                icon: $r('app.media.setting'),
-                label: '账号'
-              }),
-              new HdsSideMenuMainItem({
-                icon: $r('app.media.me_tab'),
-                label: '我的'
-              })
-            ],
-            selectedIndex: 0,
-            $selectedIndex: (index) => {
-              this.index = index
-            }
-          })
-            .padding({
-              top: $r('sys.float.ohos_id_default_padding_top')
-            })
-            .width(240)
-            .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
-              preferType: this.preferType,
-              title: {
-                title: '消息通知'
+          if (!this.type) {
+            HdsSideMenu({
+              items: [
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '我的'
+                })
+              ],
+              selectedIndex: 0,
+              $selectedIndex: (index) => {
+                this.index = index
               }
             })
-          Divider()
-            .vertical(true)
-          if (this.index === 0) {
-            Accountlist()
-              .layoutWeight(1)
+              .padding({
+                top: $r('sys.float.ohos_id_default_padding_top')
+              })
+              .width(240)
+              .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+                preferType: this.preferType,
+                title: {
+                  title: '消息通知'
+                }
+              })
+            Divider()
+              .vertical(true)
+            if (this.index === 0) {
+              Me()
+                .layoutWeight(1)
+            }
           }
-          if (this.index === 1) {
-            Me()
-              .layoutWeight(1)
+          if (this.type === '学校管理员') {
+            HdsSideMenu({
+              items: [
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '我的'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '账号'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '班级'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '考试'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '题目'
+                })
+              ],
+              selectedIndex: 0,
+              $selectedIndex: (index) => {
+                this.index = index
+              }
+            })
+              .padding({
+                top: $r('sys.float.ohos_id_default_padding_top')
+              })
+              .width(240)
+              .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+                preferType: this.preferType,
+                title: {
+                  title: '消息通知'
+                }
+              })
+            Divider()
+              .vertical(true)
+            if (this.index === 0) {
+              Me()
+                .layoutWeight(1)
+            }
+            if (this.index === 1) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 2) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 3) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 4) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+          }
+          if (this.type === '联考管理员') {
+            HdsSideMenu({
+              items: [
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '我的'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '账号'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '考试'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '题目'
+                })
+              ],
+              selectedIndex: 0,
+              $selectedIndex: (index) => {
+                this.index = index
+              }
+            })
+              .padding({
+                top: $r('sys.float.ohos_id_default_padding_top')
+              })
+              .width(240)
+              .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+                preferType: this.preferType,
+                title: {
+                  title: '消息通知'
+                }
+              })
+            Divider()
+              .vertical(true)
+            if (this.index === 0) {
+              Me()
+                .layoutWeight(1)
+            }
+            if (this.index === 1) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 2) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 3) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+          }
+          if (this.type === '老师') {
+            HdsSideMenu({
+              items: [
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '我的'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '考试'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '阅卷'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '成绩'
+                })
+              ],
+              selectedIndex: 0,
+              $selectedIndex: (index) => {
+                this.index = index
+              }
+            })
+              .padding({
+                top: $r('sys.float.ohos_id_default_padding_top')
+              })
+              .width(240)
+              .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+                preferType: this.preferType,
+                title: {
+                  title: '消息通知'
+                }
+              })
+            Divider()
+              .vertical(true)
+            if (this.index === 0) {
+              Me()
+                .layoutWeight(1)
+            }
+            if (this.index === 1) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 2) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 3) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+          }
+          if (this.type === '学生') {
+            HdsSideMenu({
+              items: [
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '我的'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '成绩'
+                }),
+                new HdsSideMenuMainItem({
+                  icon: $r('app.media.me_tab'),
+                  label: '考试'
+                })
+              ],
+              selectedIndex: 0,
+              $selectedIndex: (index) => {
+                this.index = index
+              }
+            })
+              .padding({
+                top: $r('sys.float.ohos_id_default_padding_top')
+              })
+              .width(240)
+              .bindSheet(this.isShowNoticeSheet!!, this.NoticeSheetBuilder(), {
+                preferType: this.preferType,
+                title: {
+                  title: '消息通知'
+                }
+              })
+            Divider()
+              .vertical(true)
+            if (this.index === 0) {
+              Me()
+                .layoutWeight(1)
+            }
+            if (this.index === 1) {
+              Accountlist()
+                .layoutWeight(1)
+            }
+            if (this.index === 2) {
+              Accountlist()
+                .layoutWeight(1)
+            }
           }
         }
         .alignItems(VerticalAlign.Top)
@@ -263,9 +768,9 @@ struct Index {
       })
       this.preferType = getPreferType(this.UIContext)
       this.context.eventHub.on('refreshIndex', async () => {
-        this.backgroundImagePixelMap = await this.getBackgroundImage()
+        await this.get()
       })
-      this.backgroundImagePixelMap = await this.getBackgroundImage()
+      await this.get()
     })
     .onDisAppear(() => {
       this.context.eventHub.off('refreshIndex')

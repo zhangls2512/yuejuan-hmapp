@@ -31,7 +31,6 @@ export async function yjRequest(context: Context, path: string, url?: string, bo
       }, body))
     if (response.statusCode >= 200 && response.statusCode < 300) {
       const res = response.toJSON() as DeveloperErrorResponse
-      console.error(String(response))
       if (res.errCode === 0) {
         return String(response)
       }

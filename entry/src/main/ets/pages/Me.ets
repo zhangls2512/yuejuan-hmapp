@@ -153,12 +153,12 @@ export default struct Me {
             .borderRadius(12)
             .padding(12)
 
-            Divider()
-              .padding({
-                left: 12,
-                right: 12
-              })
             if (this.info.schoolId) {
+              Divider()
+                .padding({
+                  left: 12,
+                  right: 12
+                })
               Row() {
                 Text('学校ID')
                   .enableAutoSpacing(true)
@@ -276,6 +276,7 @@ export default struct Me {
                   message: '退出成功'
                 })
                 this.info = undefined
+                this.context.eventHub.emit('refreshIndex')
               }
             })
         }
