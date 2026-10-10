@@ -179,7 +179,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '账号'))
+            .tabBar(this.tabBuilder(1, $r('app.media.account'), '账号'))
 
             TabContent() {
               HdsNavigation() {
@@ -203,7 +203,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '班级'))
+            .tabBar(this.tabBuilder(2, $r('app.media.class'), '班级'))
 
             TabContent() {
               HdsNavigation() {
@@ -227,7 +227,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '考试'))
+            .tabBar(this.tabBuilder(3, $r('app.media.exam'), '考试'))
 
             TabContent() {
               HdsNavigation() {
@@ -251,7 +251,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(4, $r('app.media.setting'), '题目'))
+            .tabBar(this.tabBuilder(4, $r('app.media.question'), '题目'))
           }
           if (this.type === '联考管理员') {
             TabContent() {
@@ -276,7 +276,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '账号'))
+            .tabBar(this.tabBuilder(1, $r('app.media.account'), '账号'))
 
             TabContent() {
               HdsNavigation() {
@@ -300,7 +300,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '考试'))
+            .tabBar(this.tabBuilder(2, $r('app.media.exam'), '考试'))
 
             TabContent() {
               HdsNavigation() {
@@ -324,7 +324,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '题目'))
+            .tabBar(this.tabBuilder(3, $r('app.media.question'), '题目'))
           }
           if (this.type === '老师') {
             TabContent() {
@@ -349,7 +349,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '考试'))
+            .tabBar(this.tabBuilder(1, $r('app.media.exam'), '考试'))
 
             TabContent() {
               HdsNavigation() {
@@ -373,7 +373,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '阅卷'))
+            .tabBar(this.tabBuilder(2, $r('app.media.mark'), '阅卷'))
 
             TabContent() {
               HdsNavigation() {
@@ -397,7 +397,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(3, $r('app.media.setting'), '成绩'))
+            .tabBar(this.tabBuilder(3, $r('app.media.score'), '成绩'))
           }
           if (this.type === '学生') {
             TabContent() {
@@ -422,7 +422,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(1, $r('app.media.setting'), '成绩'))
+            .tabBar(this.tabBuilder(1, $r('app.media.score'), '成绩'))
 
             TabContent() {
               HdsNavigation() {
@@ -446,7 +446,7 @@ struct Index {
               })
               .titleMode(HdsNavigationTitleMode.MINI)
             }
-            .tabBar(this.tabBuilder(2, $r('app.media.setting'), '考试'))
+            .tabBar(this.tabBuilder(2, $r('app.media.exam'), '考试'))
           }
         }
         .barBackgroundBlurStyle(BlurStyle.Regular)
@@ -514,19 +514,19 @@ struct Index {
                   label: '我的'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.account_tab'),
                   label: '账号'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.class_tab'),
                   label: '班级'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.exam_tab'),
                   label: '考试'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.question_tab'),
                   label: '题目'
                 })
               ],
@@ -576,15 +576,15 @@ struct Index {
                   label: '我的'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.account_tab'),
                   label: '账号'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.exam_tab'),
                   label: '考试'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.question_tab'),
                   label: '题目'
                 })
               ],
@@ -630,15 +630,15 @@ struct Index {
                   label: '我的'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.exam_tab'),
                   label: '考试'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.mark_tab'),
                   label: '阅卷'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.score_tab'),
                   label: '成绩'
                 })
               ],
@@ -684,11 +684,11 @@ struct Index {
                   label: '我的'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.score_tab'),
                   label: '成绩'
                 }),
                 new HdsSideMenuMainItem({
-                  icon: $r('app.media.me_tab'),
+                  icon: $r('app.media.exam_tab'),
                   label: '考试'
                 })
               ],

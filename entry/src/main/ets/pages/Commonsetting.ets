@@ -276,22 +276,12 @@ struct Commonsetting {
               })
             Column() {
               Row() {
-                Column() {
-                  Text('深色模式')
-                    .fontWeight(FontWeight.Medium)
-                  Text('不对卡片生效')
-                    .fontColor($r('sys.color.font_secondary'))
-                    .fontSize($r('sys.float.ohos_id_text_size_body2'))
-                    .margin({
-                      top: $r('sys.float.ohos_id_text_margin_vertical')
-                    })
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-                .margin({
-                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                })
-
+                Text('深色模式')
+                  .fontWeight(FontWeight.Medium)
+                  .layoutWeight(1)
+                  .margin({
+                    right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                  })
                 Select(this.colorModeList)
                   .selected(this.colorModeIndex!!)
                   .value(this.colorModeValue!!)

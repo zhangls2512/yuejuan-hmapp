@@ -137,7 +137,8 @@ export default struct Setting {
           .padding($r('sys.float.ohos_id_corner_radius_mark'))
         }
         .margin({
-          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+          top: this.authorization ? $r('sys.float.ohos_id_elements_margin_vertical_l') :
+            $r('sys.float.ohos_id_elements_margin_vertical_m')
         })
 
         ListItem() {

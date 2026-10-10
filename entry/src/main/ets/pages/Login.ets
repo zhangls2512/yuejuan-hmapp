@@ -39,9 +39,6 @@ export default struct Login {
               .layoutWeight(1)
               .type(InputType.URL)
           }
-          .margin({
-            top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-          })
 
           Row() {
             Text('账号')
