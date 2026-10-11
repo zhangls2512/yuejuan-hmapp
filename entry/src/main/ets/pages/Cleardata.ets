@@ -209,17 +209,7 @@ export default struct Cleardata {
                       name: item,
                       storageType: preferences.StorageType.GSKV
                     })
-                    if (item === 'dataSetting') {
-                      Object.keys(dataPreferences.getAllSync()).forEach(keyItem => {
-                        const cannotDeleteKeys =
-                          ['onTables', 'huaweiCloudSyncOnTables', 'huaweiCloudSyncNetworkStrategy']
-                        if (!cannotDeleteKeys.includes(keyItem)) {
-                          dataPreferences.deleteSync(keyItem)
-                        }
-                      })
-                    } else {
-                      dataPreferences.clearSync()
-                    }
+                    dataPreferences.clearSync()
                   })
                   const res = await promptAction.showDialog({
                     title: '提示',
@@ -363,12 +353,6 @@ export default struct Cleardata {
                     }
                     if (item === 'webviewCache') {
                       webview.WebviewController.removeAllCache(true)
-                    }
-                    if (item === 'invitationQrcodeCache') {
-                      const invitationcodeQrcodeDir = this.context.cacheDir + '/media/invitationqrcode'
-                      if (fileIo.accessSync(invitationcodeQrcodeDir)) {
-                        await fileIo.rmdir(invitationcodeQrcodeDir)
-                      }
                     }
                   })
                   await Promise.all(promises)

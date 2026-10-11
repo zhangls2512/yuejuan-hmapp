@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog } from '@kit.ArkUI'
+import { LoadingDialog, promptAction } from '@kit.ArkUI'
+import { read, write } from '../common/File'
 import copy from '../common/Pasteboard'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest, yjRequestStream } from '../common/Request'
@@ -113,9 +114,17 @@ export default struct Question {
                   .backgroundColor($r('sys.color.interactive_pressed'))
                 }
               })
-              .onClick(() => {
-                this.image = item.question
-                this.isShowImageSheet = true
+              .onClick(async () => {
+                const res = await read(this.context.tempDir + '/questionimage/' + item.questionId + '-question.txt')
+                if (res !== 'fail') {
+                  this.image = res
+                  this.isShowImageSheet = true
+                }
+                if (res === 'fail') {
+                  await promptAction.openToast({
+                    message: '图片不存在'
+                  })
+                }
               })
 
               Divider()
@@ -148,9 +157,17 @@ export default struct Question {
                   .backgroundColor($r('sys.color.interactive_pressed'))
                 }
               })
-              .onClick(() => {
-                this.image = item.answer
-                this.isShowImageSheet = true
+              .onClick(async () => {
+                const res = await read(this.context.tempDir + '/questionimage/' + item.questionId + '-answer.txt')
+                if (res !== 'fail') {
+                  this.image = res
+                  this.isShowImageSheet = true
+                }
+                if (res === 'fail') {
+                  await promptAction.openToast({
+                    message: '图片不存在'
+                  })
+                }
               })
 
               Divider()
@@ -333,8 +350,16 @@ export default struct Question {
           this.endLoading = false
           if (res !== 'fail') {
             const questionArray = JSON.parse(res).data as QuestionItem[]
+            const dir = this.context.tempDir + '/questionimage/'
+            for (let i = 0; i < questionArray.length; i++) {
+              const item = questionArray[i]
+              await write(dir + item.questionId + '-question.txt', item.question)
+              await write(dir + item.questionId + '-answer.txt', item.answer)
+              item.question = ''
+              item.answer = ''
+              this.questionArray.push(item)
+            }
             this.lastCount = questionArray.length
-            this.questionArray = this.questionArray.concat(questionArray)
           }
         }
       })
@@ -351,7 +376,16 @@ export default struct Question {
         limit: 10
       })
       if (res !== 'fail') {
-        this.questionArray = JSON.parse(res).data as QuestionItem[]
+        const questionArray = JSON.parse(res).data as QuestionItem[]
+        const dir = this.context.tempDir + '/questionimage/'
+        for (let i = 0; i < questionArray.length; i++) {
+          const item = questionArray[i]
+          await write(dir + item.questionId + '-question.txt', item.question)
+          await write(dir + item.questionId + '-answer.txt', item.answer)
+          item.question = ''
+          item.answer = ''
+          this.questionArray.push(item)
+        }
         this.lastCount = this.questionArray.length
       }
       this.loading = false
