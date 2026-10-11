@@ -17,6 +17,7 @@ import { getPreferType } from '../common/Prefertype'
 import Account from './Account'
 import Class from './Class'
 import Cleardata from './Cleardata'
+import Empty from './Empty'
 import Me from './Me'
 import Notice from './Notice'
 import Question from './Question'
@@ -209,7 +210,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -282,7 +283,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -331,7 +332,7 @@ struct Index {
           if (this.type === '老师') {
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -355,7 +356,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -379,7 +380,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -404,7 +405,7 @@ struct Index {
           if (this.type === '学生') {
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -428,7 +429,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Empty()
                   .padding({
                     top: 56
                   })
@@ -591,7 +592,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
             if (this.index === 4) {
@@ -651,7 +652,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
@@ -701,15 +702,15 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
           }
@@ -751,11 +752,11 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Account()
+              Empty()
                 .layoutWeight(1)
             }
           }
