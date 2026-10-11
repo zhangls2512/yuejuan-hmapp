@@ -21,7 +21,7 @@ export const defaultGlobalSession = rcp.createSession({
   }
 })
 
-export async function yjRequest(context: Context, path: string, url?: string, body?: rcp.RequestContent,
+export async function yjRequest(context: Context, path: string, body?: rcp.RequestContent, url?: string,
   authorization?: string) {
   const accountInfo = await getAccountInfo()
   try {

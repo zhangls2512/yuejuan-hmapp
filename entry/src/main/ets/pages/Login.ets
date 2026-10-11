@@ -112,7 +112,7 @@ export default struct Login {
               })
               const authorization = 'Basic ' + new util.Base64Helper().encodeToStringSync(
                 new util.TextEncoder().encodeInto(this.account + ':' + this.password))
-              const res = await yjRequest(this.context, '/getAccountInfo', this.path, undefined, authorization)
+              const res = await yjRequest(this.context, '/getAccountInfo', undefined, this.path, authorization)
               netBoost.setSceneDesc({
                 scene: 'login',
                 sceneEvent: netBoost.SceneEvent.SCENE_EVENT_LEAVE

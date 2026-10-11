@@ -4,10 +4,12 @@ import copy from '../common/Pasteboard'
 import { getPreferType } from '../common/Prefertype'
 import Login from './Login'
 import Setting from './Setting'
+import Updatepassword from './Updatepassword'
 
 @ComponentV2
 export default struct Me {
   @Provider() isShowLoginSheet: boolean = false
+  @Provider() isShowUpdatepasswordSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local isShowSettingSheet: boolean = false
   @Local info: AccountInfo | undefined = undefined
@@ -40,6 +42,11 @@ export default struct Me {
   }
 
   @Builder
+  UpdatepasswordSheetBuilder() {
+    Updatepassword()
+  }
+
+  @Builder
   SettingSheetBuilder() {
     Setting()
   }
@@ -67,6 +74,7 @@ export default struct Me {
             }
             if (this.info && this.info.path) {
               Text(this.info.name)
+                .enableAutoSpacing(true)
                 .fontSize($r('sys.float.ohos_id_text_size_dialog_tittle'))
                 .fontWeight(FontWeight.Bold)
                 .layoutWeight(1)
@@ -200,6 +208,60 @@ export default struct Me {
         .padding($r('sys.float.ohos_id_corner_radius_mark'))
       }
 
+      if (this.info && this.info.path) {
+        ListItem() {
+          Column() {
+            Row() {
+              Image($r('app.media.password'))
+                .fillColor($r('sys.color.icon_primary'))
+                .height(24)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+                .width(24)
+              Text('修改密码')
+                .fontWeight(FontWeight.Medium)
+                .layoutWeight(1)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Image($r('app.media.right'))
+                .fillColor($r('sys.color.icon_fourth'))
+                .height(12)
+                .width(12)
+            }
+            .borderRadius(12)
+            .padding(12)
+            .stateStyles({
+              normal: {
+                .backgroundColor($r('sys.color.comp_background_primary'))
+              },
+              hovered: {
+                .backgroundColor($r('sys.color.interactive_hover'))
+              },
+              pressed: {
+                .backgroundColor($r('sys.color.interactive_pressed'))
+              }
+            })
+            .onClick(() => {
+              this.isShowUpdatepasswordSheet = true
+            })
+            .bindSheet(this.isShowUpdatepasswordSheet!!, this.UpdatepasswordSheetBuilder(), {
+              height: SheetSize.FIT_CONTENT,
+              preferType: this.preferType,
+              title: {
+                title: '修改密码'
+              }
+            })
+          }
+          .backgroundColor($r('sys.color.comp_background_primary'))
+          .borderRadius($r('sys.float.ohos_id_corner_radius_default_l'))
+          .padding($r('sys.float.ohos_id_corner_radius_mark'))
+        }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
+      }
       ListItem() {
         Column() {
           Row() {

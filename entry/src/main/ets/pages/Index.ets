@@ -14,7 +14,7 @@ import {
 } from '@kit.UIDesignKit'
 import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
-import Accountlist from './Accountlist'
+import Account from './Account'
 import Cleardata from './Cleardata'
 import Me from './Me'
 import Notice from './Notice'
@@ -159,7 +159,7 @@ struct Index {
           if (this.type === '学校管理员') {
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -183,7 +183,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -207,7 +207,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -231,7 +231,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -256,7 +256,7 @@ struct Index {
           if (this.type === '联考管理员') {
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -280,7 +280,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -304,7 +304,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -329,7 +329,7 @@ struct Index {
           if (this.type === '老师') {
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -353,7 +353,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -377,7 +377,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -402,7 +402,7 @@ struct Index {
           if (this.type === '学生') {
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -426,7 +426,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Accountlist()
+                Account()
                   .padding({
                     top: 56
                   })
@@ -465,6 +465,13 @@ struct Index {
         .scrollable(false)
         .onChange(index => {
           this.index = index
+        })
+        .onAnimationStart((index, targetIndex) => {
+          if (targetIndex === 1) {
+            if (this.type === '学校管理员' || this.type === '联考管理员') {
+              this.context.eventHub.emit('refreshAccount')
+            }
+          }
         })
         .bindSheet(this.isShowUploaderrorlogSheet!!, this.UploaderrorlogSheetBuilder(), {
           height: SheetSize.FIT_CONTENT,
@@ -533,6 +540,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 1) {
+                  this.context.eventHub.emit('refreshAccount')
+                }
               }
             })
               .padding({
@@ -552,19 +562,19 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 4) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
           }
@@ -591,6 +601,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 1) {
+                  this.context.eventHub.emit('refreshAccount')
+                }
               }
             })
               .padding({
@@ -610,15 +623,15 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
           }
@@ -664,15 +677,15 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
           }
@@ -714,11 +727,11 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Accountlist()
+              Account()
                 .layoutWeight(1)
             }
           }
