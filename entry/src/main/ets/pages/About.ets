@@ -605,7 +605,8 @@ struct About {
                 }
               })
               .onClick(async () => {
-                await this.context.openLink('https://www.chuckfang.com/MeoW/appLinking?channelId=')
+                await this.context.openLink(
+                  'https://www.chuckfang.com/MeoW/appLinking?channelId=e0e3cb96035f4fceace515bb55f6d23a')
               })
             }
             .backgroundColor($r('sys.color.ohos_id_color_card_bg'))

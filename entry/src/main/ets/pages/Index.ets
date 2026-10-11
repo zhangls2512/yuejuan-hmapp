@@ -15,6 +15,7 @@ import {
 import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
 import Account from './Account'
+import Class from './Class'
 import Cleardata from './Cleardata'
 import Me from './Me'
 import Notice from './Notice'
@@ -86,6 +87,11 @@ struct Index {
           top: 4
         })
     }
+  }
+
+  @Builder
+  ClassSheetBuilder() {
+    Class()
   }
 
   @Builder
@@ -183,7 +189,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Class()
                   .padding({
                     top: 56
                   })
@@ -472,6 +478,11 @@ struct Index {
               this.context.eventHub.emit('refreshAccount')
             }
           }
+          if (targetIndex === 2) {
+            if (this.type === '学校管理员') {
+              this.context.eventHub.emit('refreshClass')
+            }
+          }
         })
         .bindSheet(this.isShowUploaderrorlogSheet!!, this.UploaderrorlogSheetBuilder(), {
           height: SheetSize.FIT_CONTENT,
@@ -566,7 +577,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Account()
+              Class()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
@@ -603,6 +614,9 @@ struct Index {
                 this.index = index
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
+                }
+                if (index === 2) {
+                  this.context.eventHub.emit('refreshClass')
                 }
               }
             })
