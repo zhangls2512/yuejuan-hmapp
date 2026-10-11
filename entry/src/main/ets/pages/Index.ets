@@ -19,6 +19,7 @@ import Class from './Class'
 import Cleardata from './Cleardata'
 import Me from './Me'
 import Notice from './Notice'
+import Question from './Question'
 import Uploaderrorlog from './Uploaderrorlog'
 
 @Entry
@@ -87,11 +88,6 @@ struct Index {
           top: 4
         })
     }
-  }
-
-  @Builder
-  ClassSheetBuilder() {
-    Class()
   }
 
   @Builder
@@ -237,7 +233,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Question()
                   .padding({
                     top: 56
                   })
@@ -310,7 +306,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Account()
+                Question()
                   .padding({
                     top: 56
                   })
@@ -483,6 +479,14 @@ struct Index {
               this.context.eventHub.emit('refreshClass')
             }
           }
+          if (targetIndex === 3) {
+            if (this.type === '联考管理员') {
+              this.context.eventHub.emit('refreshQuestion')
+            }
+          }
+          if (targetIndex === 4) {
+            this.context.eventHub.emit('refreshQuestion')
+          }
         })
         .bindSheet(this.isShowUploaderrorlogSheet!!, this.UploaderrorlogSheetBuilder(), {
           height: SheetSize.FIT_CONTENT,
@@ -554,6 +558,12 @@ struct Index {
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
                 }
+                if (index === 2) {
+                  this.context.eventHub.emit('refreshClass')
+                }
+                if (index === 4) {
+                  this.context.eventHub.emit('refreshQuestion')
+                }
               }
             })
               .padding({
@@ -585,7 +595,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 4) {
-              Account()
+              Question()
                 .layoutWeight(1)
             }
           }
@@ -615,8 +625,8 @@ struct Index {
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
                 }
-                if (index === 2) {
-                  this.context.eventHub.emit('refreshClass')
+                if (index === 3) {
+                  this.context.eventHub.emit('refreshQuestion')
                 }
               }
             })
@@ -645,7 +655,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Account()
+              Question()
                 .layoutWeight(1)
             }
           }

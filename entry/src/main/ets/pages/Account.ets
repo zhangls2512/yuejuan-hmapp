@@ -381,6 +381,7 @@ export default struct Account {
         })
         .onRefreshing(async () => {
           this.accountArray = []
+          this.lastCount = -1
           if (this.searchAccount.length !== 36) {
             const res = await yjRequest(this.context, '/getAccountList', {
               type: this.selectedIndex === 0 ? 'teacher' : 'student',

@@ -1,6 +1,3 @@
-import { common } from '@kit.AbilityKit'
-import { LoadingDialog, promptAction } from '@kit.ArkUI'
-import { yjRequest } from '../common/Request'
 import { ClassItem, ClassSubjectItem } from './Class'
 
 @ComponentV2

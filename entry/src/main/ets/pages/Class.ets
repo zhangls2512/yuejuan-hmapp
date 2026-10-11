@@ -248,6 +248,7 @@ export default struct Class {
     })
     .onRefreshing(async () => {
       this.classArray = []
+      this.lastCount = -1
       const res = await yjRequest(this.context, '/getClassList', {
         skip: 0,
         limit: 10
@@ -263,9 +264,9 @@ export default struct Class {
       right: $r('sys.float.ohos_id_elements_margin_horizontal_l'),
       top: this.preferType === SheetType.BOTTOM ? 0 : $r('sys.float.ohos_id_default_padding_top')
     })
-    .onAppear(async () => {
+    .onAppear(() => {
       this.preferType = getPreferType(this.UIContext)
-      this.context.eventHub.on('refreshClass', async () => {
+      this.context.eventHub.on('refreshClass', () => {
         this.loading = true
       })
       this.loading = true
