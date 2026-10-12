@@ -18,6 +18,8 @@ import Account from './Account'
 import Class from './Class'
 import Cleardata from './Cleardata'
 import Empty from './Empty'
+import Exam from './Exam'
+import Marktask from './Marktask'
 import Me from './Me'
 import Notice from './Notice'
 import Question from './Question'
@@ -210,7 +212,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Exam()
                   .padding({
                     top: 56
                   })
@@ -283,7 +285,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Exam()
                   .padding({
                     top: 56
                   })
@@ -332,7 +334,7 @@ struct Index {
           if (this.type === '老师') {
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Exam()
                   .padding({
                     top: 56
                   })
@@ -356,7 +358,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Marktask()
                   .padding({
                     top: 56
                   })
@@ -474,13 +476,25 @@ struct Index {
             if (this.type === '学校管理员' || this.type === '联考管理员') {
               this.context.eventHub.emit('refreshAccount')
             }
+            if (this.type === '老师') {
+              this.context.eventHub.emit('refreshExam')
+            }
           }
           if (targetIndex === 2) {
             if (this.type === '学校管理员') {
               this.context.eventHub.emit('refreshClass')
             }
+            if (this.type === '联考管理员') {
+              this.context.eventHub.emit('refreshExam')
+            }
+            if (this.type === '老师') {
+              this.context.eventHub.emit('refreshMarktask')
+            }
           }
           if (targetIndex === 3) {
+            if (this.type === '学校管理员') {
+              this.context.eventHub.emit('refreshExam')
+            }
             if (this.type === '联考管理员') {
               this.context.eventHub.emit('refreshQuestion')
             }
@@ -562,6 +576,9 @@ struct Index {
                 if (index === 2) {
                   this.context.eventHub.emit('refreshClass')
                 }
+                if (index === 3) {
+                  this.context.eventHub.emit('refreshExam')
+                }
                 if (index === 4) {
                   this.context.eventHub.emit('refreshQuestion')
                 }
@@ -592,7 +609,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Empty()
+              Exam()
                 .layoutWeight(1)
             }
             if (this.index === 4) {
@@ -626,6 +643,9 @@ struct Index {
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
                 }
+                if (index === 2) {
+                  this.context.eventHub.emit('refreshExam')
+                }
                 if (index === 3) {
                   this.context.eventHub.emit('refreshQuestion')
                 }
@@ -652,7 +672,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Empty()
+              Exam()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
@@ -683,6 +703,12 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 1) {
+                  this.context.eventHub.emit('refreshExam')
+                }
+                if (index === 2) {
+                  this.context.eventHub.emit('refreshMarktask')
+                }
               }
             })
               .padding({
@@ -702,11 +728,11 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Empty()
+              Exam()
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Empty()
+              Marktask()
                 .layoutWeight(1)
             }
             if (this.index === 3) {
