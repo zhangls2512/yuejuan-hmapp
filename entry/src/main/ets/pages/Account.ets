@@ -137,7 +137,7 @@ export default struct Account {
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.accountArray, (item: Item, index) => {
+            ForEach(this.accountArray, (item: Item) => {
               ListItem() {
                 Column() {
                   Row() {
@@ -337,7 +337,7 @@ export default struct Account {
                 .padding($r('sys.float.ohos_id_corner_radius_mark'))
               }
               .margin({
-                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
@@ -376,9 +376,6 @@ export default struct Account {
           this.loading = true
         })
         .layoutWeight(1)
-        .margin({
-          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-        })
         .onRefreshing(async () => {
           this.accountArray = []
           this.lastCount = -1

@@ -1,9 +1,10 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
+import { LoadingDialog, promptAction, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
 import { ExamSubjectItem } from './Exam'
+import Markprogress from './Markprogress'
 
 interface MarktaskItem {
   examId: string,
@@ -19,6 +20,7 @@ interface MarktaskItem {
 
 @ComponentV2
 export default struct Marktask {
+  @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0
   @Local marktaskArray: MarktaskItem[] = []
@@ -27,11 +29,21 @@ export default struct Marktask {
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
   lastCount = -1
+  examId = ''
+  subjectName = ''
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
     })
   })
+
+  @Builder
+  MarkprogressSheetBuilder() {
+    Markprogress({
+      examId: this.examId,
+      subjectName: this.subjectName
+    })
+  }
 
   build() {
     Scroll() {
@@ -88,61 +100,154 @@ export default struct Marktask {
                     top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                   })
 
+                  Text() {
+                    Span('科目：')
+                      .fontWeight(FontWeight.Medium)
+                    Span(item.subject.name)
+                  }
+                  .enableAutoSpacing(true)
+                  .margin({
+                    top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  })
+
                   if (this.selectedIndex === 0) {
                     if (item.normalMarkGroupName.length > 0) {
                       Divider()
                         .margin({
                           top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                         })
-                      Text('普通【' + item.normalMarkGroupName.join('、') + '】')
-                        .enableAutoSpacing(true)
-                        .margin({
-                          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                        })
+                      Row() {
+                        Text('普通【' + item.normalMarkGroupName.join('、') + '】')
+                          .enableAutoSpacing(true)
+                          .layoutWeight(1)
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                        if (item.subject.markStatus === 'paused') {
+                          Text('未开始')
+                            .fontColor($r('sys.color.font_secondary'))
+                        }
+                        if (item.subject.markStatus === 'processing') {
+                          Text('阅卷')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .onClick(async () => {
+                              await promptAction.openToast({
+                                message: '待开发'
+                              })
+                            })
+                        }
+                      }
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                      })
                     }
                     if (item.arbitrateMarkGroupName.length > 0) {
                       Divider()
                         .margin({
                           top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                         })
-                      Text('仲裁【' + item.arbitrateMarkGroupName.join('、') + '】')
-                        .enableAutoSpacing(true)
-                        .margin({
-                          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                        })
+                      Row() {
+                        Text('仲裁【' + item.arbitrateMarkGroupName.join('、') + '】')
+                          .enableAutoSpacing(true)
+                          .layoutWeight(1)
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                        if (item.subject.markStatus === 'paused') {
+                          Text('未开始')
+                            .fontColor($r('sys.color.font_secondary'))
+                        }
+                        if (item.subject.markStatus === 'processing') {
+                          Text('仲裁')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .onClick(async () => {
+                              if (item.subject.markStatus === 'paused') {
+                                await promptAction.openToast({
+                                  message: '阅卷未开始'
+                                })
+                                return
+                              }
+                              await promptAction.openToast({
+                                message: '待开发'
+                              })
+                            })
+                        }
+                      }
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                      })
                     }
                     if (item.admin) {
                       Divider()
                         .margin({
                           top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                         })
-                      Text('科组长')
-                        .margin({
-                          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                        })
+                      Row() {
+                        Text('科组长')
+                          .layoutWeight(1)
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                        Text('阅卷进度')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                          .onClick(() => {
+                            this.examId = item.examId
+                            this.subjectName = item.subject.name
+                            this.isShowMarkprogressSheet = true
+                          })
+                        Text('处理问题卷')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .onClick(async () => {
+                            await promptAction.openToast({
+                              message: '待开发'
+                            })
+                          })
+                      }
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                      })
                     }
                     if (item.adminMarkGroupName.length > 0) {
                       Divider()
                         .margin({
                           top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                         })
-                      Text('题组长【' + item.adminMarkGroupName.join('、') + '】')
-                        .enableAutoSpacing(true)
-                        .margin({
-                          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                        })
+                      Row() {
+                        Text('题组长【' + item.adminMarkGroupName.join('、') + '】')
+                          .enableAutoSpacing(true)
+                          .layoutWeight(1)
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                        Text('阅卷进度')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .margin({
+                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                          })
+                          .onClick(() => {
+                            this.examId = item.examId
+                            this.subjectName = item.subject.name
+                            this.isShowMarkprogressSheet = true
+                          })
+                        Text('处理问题卷')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .onClick(async () => {
+                            await promptAction.openToast({
+                              message: '待开发'
+                            })
+                          })
+                      }
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                      })
                     }
                     Divider()
                       .margin({
                         top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                       })
-                  }
-                  if (this.selectedIndex === 1 && item.admin) {
-                    Button('工具箱')
-                      .margin({
-                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                      })
-                      .width('100%')
                   }
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -227,6 +332,12 @@ export default struct Marktask {
     })
     .onDisAppear(() => {
       this.context.eventHub.off('refreshMarktask')
+    })
+    .bindSheet(this.isShowMarkprogressSheet!!, this.MarkprogressSheetBuilder(), {
+      preferType: this.preferType,
+      title: {
+        title: '阅卷进度'
+      }
     })
   }
 }

@@ -1,10 +1,11 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
+import { LoadingDialog, promptAction, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
 import { getAccountInfo } from '../common/Account'
 import copy from '../common/Pasteboard'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
+import Markprogress from './Markprogress'
 
 export interface ExamSubjectItem {
   name: string,
@@ -21,6 +22,7 @@ interface ExamItem {
 
 @ComponentV2
 export default struct Exam {
+  @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0
   @Local examArray: ExamItem[] = []
@@ -29,6 +31,8 @@ export default struct Exam {
   @Local type: string = ''
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
+  examId = ''
+  subjectName = ''
   lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
@@ -39,6 +43,14 @@ export default struct Exam {
   async refreshType() {
     const accountInfo = await getAccountInfo()
     this.type = accountInfo.type
+  }
+
+  @Builder
+  MarkprogressSheetBuilder() {
+    Markprogress({
+      examId: this.examId,
+      subjectName: this.subjectName
+    })
   }
 
   build() {
@@ -114,11 +126,193 @@ export default struct Exam {
                       .margin({
                         top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                       })
-                    Text('【' + subjectItem.name + '】')
-                      .enableAutoSpacing(true)
-                      .margin({
-                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                      })
+                    Row() {
+                      Text('【' + subjectItem.name + '】')
+                        .enableAutoSpacing(true)
+                        .layoutWeight(1)
+                        .margin({
+                          right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                        })
+                      if (this.selectedIndex === 0 && this.type === 'admin') {
+                        if (subjectItem.markStatus === 'paused') {
+                          Text('开始')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .margin({
+                              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                            })
+                            .onClick(async () => {
+                              const promptAction = this.UIContext.getPromptAction()
+                              const data = await promptAction.showDialog({
+                                title: '提示',
+                                message: '确定开始阅卷？',
+                                buttons: [
+                                  {
+                                    text: '取消',
+                                    color: $r('sys.color.font_primary')
+                                  },
+                                  {
+                                    text: '确定',
+                                    color: $r('sys.color.font_emphasize')
+                                  }
+                                ]
+                              })
+                              if (data.index === 1) {
+                                this.dialogControllerProgress.open()
+                                const res = await yjRequest(this.context, '/updateExamSubjectMarkStatus', {
+                                  id: item.examId,
+                                  name: subjectItem.name,
+                                  markStatus: 'processing'
+                                })
+                                this.dialogControllerProgress.close()
+                                if (res !== 'fail') {
+                                  await promptAction.openToast({
+                                    message: '开始成功'
+                                  })
+                                  this.loading = true
+                                }
+                              }
+                            })
+                        }
+                        if (subjectItem.markStatus === 'processing') {
+                          Text('暂停')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .margin({
+                              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                            })
+                            .onClick(async () => {
+                              const promptAction = this.UIContext.getPromptAction()
+                              const data = await promptAction.showDialog({
+                                title: '提示',
+                                message: '确定暂停阅卷？',
+                                buttons: [
+                                  {
+                                    text: '取消',
+                                    color: $r('sys.color.font_primary')
+                                  },
+                                  {
+                                    text: '确定',
+                                    color: $r('sys.color.font_emphasize')
+                                  }
+                                ]
+                              })
+                              if (data.index === 1) {
+                                this.dialogControllerProgress.open()
+                                const res = await yjRequest(this.context, '/updateExamSubjectMarkStatus', {
+                                  id: item.examId,
+                                  name: subjectItem.name,
+                                  markStatus: 'paused'
+                                })
+                                this.dialogControllerProgress.close()
+                                if (res !== 'fail') {
+                                  await promptAction.openToast({
+                                    message: '暂停成功'
+                                  })
+                                  this.loading = true
+                                }
+                              }
+                            })
+                          Text('结束')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .margin({
+                              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                            })
+                            .onClick(async () => {
+                              const promptAction = this.UIContext.getPromptAction()
+                              const data = await promptAction.showDialog({
+                                title: '提示',
+                                message: '确定结束阅卷？',
+                                buttons: [
+                                  {
+                                    text: '取消',
+                                    color: $r('sys.color.font_primary')
+                                  },
+                                  {
+                                    text: '确定',
+                                    color: $r('sys.color.font_emphasize')
+                                  }
+                                ]
+                              })
+                              if (data.index === 1) {
+                                this.dialogControllerProgress.open()
+                                const res = await yjRequest(this.context, '/updateExamSubjectMarkStatus', {
+                                  id: item.examId,
+                                  name: subjectItem.name,
+                                  markStatus: 'end'
+                                })
+                                this.dialogControllerProgress.close()
+                                if (res !== 'fail') {
+                                  await promptAction.openToast({
+                                    message: '结束成功'
+                                  })
+                                  this.loading = true
+                                }
+                              }
+                            })
+                        }
+                        if (subjectItem.markStatus !== 'end') {
+                          Text('阅卷进度')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .margin({
+                              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                            })
+                            .onClick(() => {
+                              this.examId = item.examId
+                              this.subjectName = subjectItem.name
+                              this.isShowMarkprogressSheet = true
+                            })
+                          Text('处理问题卷')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .onClick(async () => {
+                              await promptAction.openToast({
+                                message: '待开发'
+                              })
+                            })
+                        }
+                        if (subjectItem.markStatus === 'end') {
+                          Text('重启')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .onClick(async () => {
+                              const promptAction = this.UIContext.getPromptAction()
+                              const data = await promptAction.showDialog({
+                                title: '提示',
+                                message: '确定重新阅卷？',
+                                buttons: [
+                                  {
+                                    text: '取消',
+                                    color: $r('sys.color.font_primary')
+                                  },
+                                  {
+                                    text: '确定',
+                                    color: $r('sys.color.font_emphasize')
+                                  }
+                                ]
+                              })
+                              if (data.index === 1) {
+                                this.dialogControllerProgress.open()
+                                const res = await yjRequest(this.context, '/updateExamSubjectMarkStatus', {
+                                  id: item.examId,
+                                  name: subjectItem.name,
+                                  markStatus: 'paused'
+                                })
+                                this.dialogControllerProgress.close()
+                                if (res !== 'fail') {
+                                  await promptAction.openToast({
+                                    message: '重启成功'
+                                  })
+                                  this.loading = true
+                                }
+                              }
+                            })
+                        }
+                      }
+                      if (this.selectedIndex === 1) {
+                        Text('阅卷已结束。')
+                          .fontColor($r('sys.color.font_secondary'))
+                      }
+                    }
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
                   })
                   Divider()
                     .margin({
@@ -321,6 +515,12 @@ export default struct Exam {
     })
     .onDisAppear(() => {
       this.context.eventHub.off('refreshExam')
+    })
+    .bindSheet(this.isShowMarkprogressSheet!!, this.MarkprogressSheetBuilder(), {
+      preferType: this.preferType,
+      title: {
+        title: '阅卷进度'
+      }
     })
   }
 }
