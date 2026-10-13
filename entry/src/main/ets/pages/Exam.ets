@@ -314,10 +314,12 @@ export default struct Exam {
                       top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                     })
                   })
-                  Divider()
-                    .margin({
-                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                    })
+                  if (item.subject.length > 0) {
+                    Divider()
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                      })
+                  }
                   if (this.selectedIndex === 0) {
                     Row() {
                       Button('结束')
