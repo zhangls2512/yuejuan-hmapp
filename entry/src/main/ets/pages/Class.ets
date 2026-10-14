@@ -70,12 +70,11 @@ export default struct Class {
             if (this.classArray.length === 0 && !this.loading) {
               ListItem() {
                 Text('无数据')
-                  .textAlign(TextAlign.Center)
-                  .width('100%')
               }
               .margin({
                 top: $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
+              .width('100%')
             }
             ForEach(this.classArray, (item: ClassItem) => {
               ListItem() {

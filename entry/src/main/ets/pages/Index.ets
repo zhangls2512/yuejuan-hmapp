@@ -22,6 +22,7 @@ import Exam from './Exam'
 import Marktask from './Marktask'
 import Me from './Me'
 import Notice from './Notice'
+import Onlineexam from './Onlineexam'
 import Question from './Question'
 import Uploaderrorlog from './Uploaderrorlog'
 
@@ -431,7 +432,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Onlineexam()
                   .padding({
                     top: 56
                   })
@@ -489,6 +490,9 @@ struct Index {
             }
             if (this.type === '老师') {
               this.context.eventHub.emit('refreshMarktask')
+            }
+            if (this.type === '学生') {
+              this.context.eventHub.emit('refreshOnlineexam')
             }
           }
           if (targetIndex === 3) {
@@ -759,6 +763,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 2) {
+                  this.context.eventHub.emit('refreshOnlineexam')
+                }
               }
             })
               .padding({
@@ -782,7 +789,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 2) {
-              Empty()
+              Onlineexam()
                 .layoutWeight(1)
             }
           }

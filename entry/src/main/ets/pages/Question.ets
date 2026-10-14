@@ -48,9 +48,8 @@ export default struct Question {
         if (this.questionArray.length === 0 && !this.loading) {
           ListItem() {
             Text('无数据')
-              .textAlign(TextAlign.Center)
-              .width('100%')
           }
+          .width('100%')
         }
         ForEach(this.questionArray, (item: QuestionItem, index) => {
           ListItem() {

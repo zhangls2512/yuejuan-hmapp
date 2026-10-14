@@ -28,9 +28,9 @@ export default struct Marktask {
   @Local endLoading: boolean = false
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
-  lastCount = -1
   examId = ''
   subjectName = ''
+  lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
