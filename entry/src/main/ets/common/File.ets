@@ -33,6 +33,23 @@ export async function readUri(uri: string) {
   }
 }
 
+export async function readUriDataurl(uri: string) {
+  try {
+    const file = fileIo.openSync(uri)
+    const size = fileIo.statSync(uri).size
+    const filebuffer = new ArrayBuffer(size)
+    await fileIo.read(file.fd, filebuffer)
+    fileIo.closeSync(file)
+    const base64 = new util.Base64Helper().encodeToStringSync(new Uint8Array(filebuffer))
+    return 'data:image/' + uri.slice(uri.lastIndexOf('.') + 1) + ';base64,' + base64
+  } catch (err) {
+    await promptAction.openToast({
+      message: '发生错误，错误码：' + err.code + (err.message ? '，错误信息：' + err.message : '')
+    })
+    return 'fail'
+  }
+}
+
 export async function write(path: string, content: string) {
   try {
     const dir = path.substring(0, path.lastIndexOf('/'))

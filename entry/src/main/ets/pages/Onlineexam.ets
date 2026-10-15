@@ -16,7 +16,7 @@ interface OnlineexamItem {
 
 @ComponentV2
 export default struct Onlineexam {
-  @Local isShowAnsweronlineexamSheet: boolean = false
+  @Provider() isShowAnsweronlineexamSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local onlineexamArray: OnlineexamItem[] = []
   @Local loading: boolean = false
