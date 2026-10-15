@@ -10,7 +10,6 @@
       "maxCount": 5
     },
     "configuration": "$profile:configuration",
-    "cloudStructuredDataSyncEnabled": true,
     "appPreloadPhase": "abilityStageCreated"
   }
 }
