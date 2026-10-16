@@ -82,7 +82,7 @@ export default struct Exam {
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.examArray, (item: ExamItem, index) => {
+            ForEach(this.examArray, (item: ExamItem) => {
               ListItem() {
                 Column() {
                   Text(item.name)
@@ -442,7 +442,7 @@ export default struct Exam {
                 .width('100%')
               }
               .margin({
-                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
@@ -481,9 +481,6 @@ export default struct Exam {
           this.loading = true
         })
         .layoutWeight(1)
-        .margin({
-          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-        })
         .onRefreshing(async () => {
           this.examArray = []
           this.lastCount = -1

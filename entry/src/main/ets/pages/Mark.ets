@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit'
-import { LengthMetrics, LoadingDialog, promptAction, window } from '@kit.ArkUI'
+import { LengthMetrics, LoadingDialog, uiMaterial, window } from '@kit.ArkUI'
 import { deviceInfo } from '@kit.BasicServicesKit'
 import { hdsEffect } from '@kit.UIDesignKit'
 import { getTransparentImageDataurl } from '../common/File'
@@ -24,9 +24,32 @@ interface MarkItem {
   doubtful: boolean
 }
 
+interface HistoryMarklogItem {
+  id: string,
+  questionName: string,
+  totalScore: number,
+  doubtful: boolean
+}
+
+interface HistoryMarklogInfo {
+  answerImage: string[],
+  marklogList: HistoryMarklogListItem[]
+}
+
+interface HistoryMarklogListItem {
+  id: string,
+  questionName: string,
+  stepScore: number[][],
+  markStepScore: number[],
+  excellent: boolean,
+  typicalMistake: boolean,
+  doubtful: boolean
+}
+
 @ComponentV2
 export default struct Mark {
   @Consumer() isShowMarkSheet: boolean = false
+  @Local showHistoryMarklog: boolean = false
   @Param examId: string = ''
   @Param subjectName: string = ''
   @Param type: string = ''
@@ -39,8 +62,12 @@ export default struct Mark {
   @Local marklogList: MarklogItem[] = []
   @Local consistencyCheck: boolean = false
   @Local markList: MarkItem[] = []
+  @Local historyMarklogList: HistoryMarklogItem[] = []
+  @Local loading: boolean = false
+  @Local endLoading: boolean = false
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
+  lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
@@ -99,6 +126,158 @@ export default struct Mark {
       })
       this.consistencyCheck = marktask.consistencyCheck
     }
+  }
+
+  @Builder
+  HistoryMarklogBuilder() {
+    Scroll() {
+      Column() {
+        Row() {
+          Text('题号')
+            .fontWeight(FontWeight.Medium)
+            .margin({
+              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+            })
+            .textAlign(TextAlign.Center)
+            .width('20%')
+          Text('分数')
+            .fontWeight(FontWeight.Medium)
+            .margin({
+              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+            })
+            .textAlign(TextAlign.Center)
+            .width('20%')
+          Text('存疑')
+            .fontWeight(FontWeight.Medium)
+            .textAlign(TextAlign.Center)
+            .width('20%')
+        }
+
+        if (this.historyMarklogList.length === 0 && !this.loading) {
+          Text('无数据')
+            .margin({
+              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            })
+            .textAlign(TextAlign.Center)
+            .width('100%')
+        }
+        Refresh({
+          refreshing: $$this.loading
+        }) {
+          List() {
+            ForEach(this.historyMarklogList, (item: HistoryMarklogItem) => {
+              ListItem() {
+                Row() {
+                  Text(item.questionName)
+                    .enableAutoSpacing(true)
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                    })
+                    .textAlign(TextAlign.Center)
+                    .width('20%')
+                  Text(String(item.totalScore))
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                    })
+                    .textAlign(TextAlign.Center)
+                    .width('20%')
+                  Text(item.doubtful ? '是' : '否')
+                    .margin({
+                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                    })
+                    .textAlign(TextAlign.Center)
+                    .width('20%')
+                  Button('回评')
+                    .width('20%')
+                    .onClick(async () => {
+                      this.dialogControllerProgress.open()
+                      const marklogres = await yjRequestStream(this.context, '/getHistoryMarklogInfo', {
+                        id: item.id
+                      })
+                      this.dialogControllerProgress.close()
+                      if (marklogres !== 'fail') {
+                        const markloginfo = JSON.parse(marklogres).data as HistoryMarklogInfo
+                        this.answerImage = markloginfo.answerImage
+                        this.marklogList = markloginfo.marklogList
+                        this.markList = markloginfo.marklogList.map(item => {
+                          return {
+                            stepScore: item.markStepScore,
+                            excellent: item.excellent,
+                            typicalMistake: item.typicalMistake,
+                            doubtful: item.doubtful
+                          } as MarkItem
+                        })
+                        this.consistencyCheck = false
+                        this.huiping = true
+                        this.showHistoryMarklog = false
+                      }
+                    })
+                }
+              }
+              .margin({
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+              })
+            })
+            if (this.endLoading) {
+              ListItem() {
+                LoadingProgress()
+                  .width('20%')
+              }
+              .margin({
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+              })
+              .width('100%')
+            }
+          }
+          .onReachEnd(async () => {
+            if (this.historyMarklogList.length > 0 && this.lastCount === 10) {
+              this.endLoading = true
+              const res = await yjRequest(this.context, '/getHistoryMarklogList', {
+                id: this.examId,
+                subject: this.subjectName,
+                name: this.markGroupName,
+                type: this.type,
+                skip: this.historyMarklogList.length,
+                limit: 10
+              })
+              this.endLoading = false
+              if (res !== 'fail') {
+                const historyMarklogArray = JSON.parse(res).data as HistoryMarklogItem[]
+                this.lastCount = historyMarklogArray.length
+                this.historyMarklogList = this.historyMarklogList.concat(historyMarklogArray)
+              }
+            }
+          })
+        }
+        .keyboardShortcut('R', [ModifierKey.CTRL], () => {
+          this.loading = true
+        })
+        .layoutWeight(1)
+        .onRefreshing(async () => {
+          this.historyMarklogList = []
+          this.lastCount = -1
+          const res = await yjRequest(this.context, '/getHistoryMarklogList', {
+            id: this.examId,
+            subject: this.subjectName,
+            name: this.markGroupName,
+            type: this.type,
+            skip: 0,
+            limit: 10
+          })
+          if (res !== 'fail') {
+            this.historyMarklogList = JSON.parse(res).data as HistoryMarklogItem[]
+            this.lastCount = this.historyMarklogList.length
+          }
+          this.loading = false
+        })
+      }
+      .alignItems(HorizontalAlign.Start)
+    }
+    .padding({
+      bottom: $r('sys.float.ohos_id_default_padding_bottom_fixed'),
+      left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),
+      right: $r('sys.float.ohos_id_elements_margin_horizontal_l')
+    })
   }
 
   build() {
@@ -167,17 +346,15 @@ export default struct Mark {
                 right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
               })
               .onClick(async () => {
-                await promptAction.openToast({
-                  message: '待开发'
-                })
+                this.huiping = false
+                await this.getMarkTask()
               })
           }
           Text('阅卷记录')
             .fontColor($r('sys.color.font_emphasize'))
-            .onClick(async () => {
-              await promptAction.openToast({
-                message: '待开发'
-              })
+            .onClick(() => {
+              this.showHistoryMarklog = true
+              this.loading = true
             })
         }
         .width('100%')
@@ -226,6 +403,7 @@ export default struct Mark {
                                 value: String(stepScore),
                                 group: item.id + stepScoreIndex
                               })
+                                .checked(this.markList[index].stepScore[stepScoreIndex] === stepScore)
                                 .margin({
                                   right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
                                 })
@@ -403,6 +581,15 @@ export default struct Mark {
         lastWindow.setWindowTitleButtonVisible(true, true, true)
       }
       lastWindow.setWindowDecorVisible(true)
+    })
+    .bindSheet(this.showHistoryMarklog!!, this.HistoryMarklogBuilder(), {
+      preferType: SheetType.SIDE,
+      title: {
+        title: '阅卷记录'
+      },
+      systemMaterial: new uiMaterial.ImmersiveMaterial({
+        style: uiMaterial.ImmersiveStyle.REGULAR
+      })
     })
   }
 }

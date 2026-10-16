@@ -88,7 +88,7 @@ export default struct Marktask {
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.marktaskArray, (item: MarktaskItem, index) => {
+            ForEach(this.marktaskArray, (item: MarktaskItem) => {
               ListItem() {
                 Column() {
                   Text(item.examName)
@@ -271,7 +271,7 @@ export default struct Marktask {
                 .width('100%')
               }
               .margin({
-                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
@@ -310,9 +310,6 @@ export default struct Marktask {
           this.loading = true
         })
         .layoutWeight(1)
-        .margin({
-          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-        })
         .onRefreshing(async () => {
           this.marktaskArray = []
           this.lastCount = -1
