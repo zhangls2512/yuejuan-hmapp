@@ -4,6 +4,7 @@ import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
 import { ExamSubjectItem } from './Exam'
+import Mark from './Mark'
 import Markprogress from './Markprogress'
 
 interface MarktaskItem {
@@ -20,6 +21,7 @@ interface MarktaskItem {
 
 @ComponentV2
 export default struct Marktask {
+  @Local isShowMarkSheet: boolean = false
   @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0
@@ -30,12 +32,24 @@ export default struct Marktask {
   context = this.UIContext.getHostContext() as common.UIAbilityContext
   examId = ''
   subjectName = ''
+  type = ''
+  markGroupNames: string[] = []
   lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
     })
   })
+
+  @Builder
+  MarkSheetBuilder() {
+    Mark({
+      examId: this.examId,
+      subjectName: this.subjectName,
+      type: this.type,
+      markGroupNames: this.markGroupNames
+    })
+  }
 
   @Builder
   MarkprogressSheetBuilder() {
@@ -130,10 +144,12 @@ export default struct Marktask {
                         if (item.subject.markStatus === 'processing') {
                           Text('阅卷')
                             .fontColor($r('sys.color.font_emphasize'))
-                            .onClick(async () => {
-                              await promptAction.openToast({
-                                message: '待开发'
-                              })
+                            .onClick(() => {
+                              this.examId = item.examId
+                              this.subjectName = item.subject.name
+                              this.type = 'normal'
+                              this.markGroupNames = item.normalMarkGroupName
+                              this.isShowMarkSheet = true
                             })
                         }
                       }
@@ -160,16 +176,12 @@ export default struct Marktask {
                         if (item.subject.markStatus === 'processing') {
                           Text('仲裁')
                             .fontColor($r('sys.color.font_emphasize'))
-                            .onClick(async () => {
-                              if (item.subject.markStatus === 'paused') {
-                                await promptAction.openToast({
-                                  message: '阅卷未开始'
-                                })
-                                return
-                              }
-                              await promptAction.openToast({
-                                message: '待开发'
-                              })
+                            .onClick(() => {
+                              this.examId = item.examId
+                              this.subjectName = item.subject.name
+                              this.type = 'arbitrate'
+                              this.markGroupNames = item.arbitrateMarkGroupName
+                              this.isShowMarkSheet = true
                             })
                         }
                       }
@@ -317,6 +329,7 @@ export default struct Marktask {
         })
       }
       .alignItems(HorizontalAlign.Start)
+      .bindContentCover(this.isShowMarkSheet!!, this.MarkSheetBuilder(), ModalTransition.ALPHA)
     }
     .padding({
       left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),

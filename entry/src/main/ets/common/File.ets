@@ -3,6 +3,7 @@ import { util } from '@kit.ArkTS'
 import { promptAction } from '@kit.ArkUI'
 import { fileIo } from '@kit.CoreFileKit'
 import { fileManagerService } from '@kit.FileManagerServiceKit'
+import { image } from '@kit.ImageKit'
 
 export async function read(path: string) {
   try {
@@ -48,6 +49,31 @@ export async function readUriDataurl(uri: string) {
     })
     return 'fail'
   }
+}
+
+export async function getTransparentImageDataurl(dataurl: string) {
+  if (!dataurl) {
+    return ''
+  }
+  const base64 = dataurl.split(',')[1]
+  const decoded = new util.Base64Helper().decodeSync(base64)
+  const imageSource = image.createImageSource(decoded.buffer)
+  const imageInfo = await imageSource.getImageInfo()
+  await imageSource.release()
+  const imagePixelMap = image.createEmptyPixelMap({
+    size: {
+      height: imageInfo.size.height,
+      width: imageInfo.size.width
+    }
+  })
+  const imagePacker = image.createImagePacker()
+  const res = await imagePacker.packToData(imagePixelMap, {
+    format: 'image/png',
+    quality: 100
+  })
+  await imagePacker.release()
+  await imagePixelMap.release()
+  return 'data:image/png;base64,' + new util.Base64Helper().encodeToStringSync(new Uint8Array(res))
 }
 
 export async function write(path: string, content: string) {
