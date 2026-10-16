@@ -21,7 +21,7 @@ interface MarktaskItem {
 
 @ComponentV2
 export default struct Marktask {
-  @Local isShowMarkSheet: boolean = false
+  @Provider() isShowMarkSheet: boolean = false
   @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0

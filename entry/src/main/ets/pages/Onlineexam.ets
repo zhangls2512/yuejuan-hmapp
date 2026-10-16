@@ -100,7 +100,7 @@ export default struct Onlineexam {
               Button('作答')
                 .enabled(item.startTime <= this.currentTime)
                 .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_l')
                 })
                 .width('100%')
                 .onClick(() => {

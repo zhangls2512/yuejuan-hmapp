@@ -332,7 +332,7 @@ export default struct Mark {
                         const promptAction = this.UIContext.getPromptAction()
                         const data = await promptAction.showDialog({
                           title: '提示',
-                          message: '提交成功后，该作答交由考试管理员或科组长处理。确定提交？',
+                          message: '提交成功后，该作答交由考试管理员或科组长或题组长处理。确定提交？',
                           buttons: [
                             {
                               text: '取消',
@@ -368,7 +368,7 @@ export default struct Mark {
                   }
                 }
                 .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_l')
                 })
               })
             }
@@ -377,7 +377,7 @@ export default struct Mark {
         }
         .layoutWeight(1)
         .margin({
-          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
         })
       }
       .alignItems(HorizontalAlign.Start)
