@@ -24,6 +24,7 @@ import Me from './Me'
 import Notice from './Notice'
 import Onlineexam from './Onlineexam'
 import Question from './Question'
+import Scorereport from './Scorereport'
 import Uploaderrorlog from './Uploaderrorlog'
 
 @Entry
@@ -408,7 +409,7 @@ struct Index {
           if (this.type === '学生') {
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Scorereport()
                   .padding({
                     top: 56
                   })
@@ -479,6 +480,9 @@ struct Index {
             }
             if (this.type === '老师') {
               this.context.eventHub.emit('refreshExam')
+            }
+            if (this.type === '学生') {
+              this.context.eventHub.emit('refreshScorereport')
             }
           }
           if (targetIndex === 2) {
@@ -763,6 +767,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 1) {
+                  this.context.eventHub.emit('refreshScorereport')
+                }
                 if (index === 2) {
                   this.context.eventHub.emit('refreshOnlineexam')
                 }
@@ -785,7 +792,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 1) {
-              Empty()
+              Scorereport()
                 .layoutWeight(1)
             }
             if (this.index === 2) {

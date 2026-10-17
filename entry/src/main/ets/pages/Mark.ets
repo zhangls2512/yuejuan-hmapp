@@ -328,15 +328,15 @@ export default struct Mark {
               this.markGroupName = this.markGroupNames[index]
               await this.getMarkTask()
             })
-          Text() {
-            Span('已阅量/任务量 ')
-              .fontWeight(FontWeight.Medium)
-            Span(this.finished + '/' + this.quota)
-          }
-          .enableAutoSpacing(true)
-          .margin({
-            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-          })
+          Text('已阅量/任务量')
+            .fontWeight(FontWeight.Medium)
+            .margin({
+              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+            })
+          Text(this.finished + '/' + this.quota)
+            .margin({
+              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+            })
 
           Blank()
           if (this.huiping) {

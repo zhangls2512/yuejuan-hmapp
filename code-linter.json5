@@ -56,6 +56,7 @@
     "@security/no-unsafe-mac": "off",
     "@performance/avoid-overusing-custom-component-check": "off",
     "@performance/bad-deep-clone-check": "off",
+    "@performance/custom-node-memory-leak-check": "off",
     "@performance/foreach-args-check": "off",
     "@performance/hp-performance-no-closures": "off",
     "@performance/init-list-component": "off",

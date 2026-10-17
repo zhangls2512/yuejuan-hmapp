@@ -6,7 +6,7 @@ import { getPreferType } from '../common/Prefertype'
 import { yjRequest, yjRequestStream } from '../common/Request'
 import Previewimage from './Previewimage'
 
-export interface QuestionItem {
+interface QuestionItem {
   questionId: string,
   question: string,
   answer: string,
