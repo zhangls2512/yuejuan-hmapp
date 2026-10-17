@@ -74,6 +74,9 @@ export default struct Answeronlineexam {
               Column() {
                 if (item.question) {
                   Image(item.question)
+                    .margin({
+                      bottom: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
                 }
                 CheckboxGroup({
                   group: item.name
@@ -110,9 +113,6 @@ export default struct Answeronlineexam {
                     }
                   })
                 }
-                .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                })
               }
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1)
@@ -252,58 +252,56 @@ export default struct Answeronlineexam {
             top: $r('sys.float.ohos_id_elements_margin_vertical_m')
           })
         }
-        if (this.question.optionalQuestion.length > 0) {
-          ListItem() {
-            Button('提交')
-              .width('100%')
-              .onClick(async () => {
-                if (this.question && this.answer) {
-                  const promptAction = this.UIContext.getPromptAction()
-                  for (let i = 0; i < this.answer.optionalQuestion.length; i++) {
-                    const item = this.answer.optionalQuestion[i]
-                    if (item.length > this.question.optionalQuestion[i].selectCount) {
-                      await promptAction.openToast({
-                        message: '选做题组 ' + i + ' 超过最大选择数量'
-                      })
-                      return
-                    }
-                  }
-                  const data = await promptAction.showDialog({
-                    title: '提示',
-                    message: '作答提交后，无法自行修改、撤回。确定提交？（提交成功后如需修改、撤回，请联系考试管理员删除作答记录）',
-                    buttons: [
-                      {
-                        text: '取消',
-                        color: $r('sys.color.font_primary')
-                      },
-                      {
-                        text: '确定',
-                        color: $r('sys.color.font_emphasize')
-                      }
-                    ]
-                  })
-                  if (data.index === 1) {
-                    this.dialogControllerProgress.open()
-                    const res = await yjRequest(this.context, '/newAnswer', {
-                      id: this.examId,
-                      subject: this.subjectName,
-                      answer: this.answer
+        ListItem() {
+          Button('提交')
+            .width('100%')
+            .onClick(async () => {
+              if (this.question && this.answer) {
+                const promptAction = this.UIContext.getPromptAction()
+                for (let i = 0; i < this.answer.optionalQuestion.length; i++) {
+                  const item = this.answer.optionalQuestion[i]
+                  if (item.length > this.question.optionalQuestion[i].selectCount) {
+                    await promptAction.openToast({
+                      message: '选做题组 ' + i + ' 超过最大选择数量'
                     })
-                    this.dialogControllerProgress.close()
-                    if (res !== 'fail') {
-                      await promptAction.openToast({
-                        message: '提交成功'
-                      })
-                      this.isShowAnsweronlineexamSheet = false
-                    }
+                    return
                   }
                 }
-              })
-          }
-          .margin({
-            top: $r('sys.float.ohos_id_elements_margin_vertical_l')
-          })
+                const data = await promptAction.showDialog({
+                  title: '提示',
+                  message: '作答提交后，无法自行修改、撤回。确定提交？（提交成功后如需修改、撤回，请联系考试管理员删除作答记录）',
+                  buttons: [
+                    {
+                      text: '取消',
+                      color: $r('sys.color.font_primary')
+                    },
+                    {
+                      text: '确定',
+                      color: $r('sys.color.font_emphasize')
+                    }
+                  ]
+                })
+                if (data.index === 1) {
+                  this.dialogControllerProgress.open()
+                  const res = await yjRequest(this.context, '/newAnswer', {
+                    id: this.examId,
+                    subject: this.subjectName,
+                    answer: this.answer
+                  })
+                  this.dialogControllerProgress.close()
+                  if (res !== 'fail') {
+                    await promptAction.openToast({
+                      message: '提交成功'
+                    })
+                    this.isShowAnsweronlineexamSheet = false
+                  }
+                }
+              }
+            })
         }
+        .margin({
+          top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
       }
     }
     .padding({

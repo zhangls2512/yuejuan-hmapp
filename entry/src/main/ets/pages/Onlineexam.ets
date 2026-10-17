@@ -190,6 +190,26 @@ export default struct Onlineexam {
       preferType: this.preferType,
       title: {
         title: '作答'
+      },
+      onWillDismiss: async (DismissSheetAction) => {
+        const promptAction = this.UIContext.getPromptAction()
+        const data = await promptAction.showDialog({
+          title: '提示',
+          message: '数据尚未保存，确定退出？',
+          buttons: [
+            {
+              text: '取消',
+              color: $r('sys.color.font_primary')
+            },
+            {
+              text: '确定',
+              color: $r('sys.color.font_emphasize')
+            }
+          ]
+        })
+        if (data.index === 1) {
+          DismissSheetAction.dismiss()
+        }
       }
     })
   }
