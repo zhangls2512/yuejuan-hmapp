@@ -17,7 +17,6 @@ import { getPreferType } from '../common/Prefertype'
 import Account from './Account'
 import Class from './Class'
 import Cleardata from './Cleardata'
-import Empty from './Empty'
 import Exam from './Exam'
 import Marktask from './Marktask'
 import Me from './Me'
@@ -384,7 +383,7 @@ struct Index {
 
             TabContent() {
               HdsNavigation() {
-                Empty()
+                Scorereport()
                   .padding({
                     top: 56
                   })
@@ -505,6 +504,9 @@ struct Index {
             }
             if (this.type === '联考管理员') {
               this.context.eventHub.emit('refreshQuestion')
+            }
+            if (this.type === '老师') {
+              this.context.eventHub.emit('refreshScoreport')
             }
           }
           if (targetIndex === 4) {
@@ -717,6 +719,9 @@ struct Index {
                 if (index === 2) {
                   this.context.eventHub.emit('refreshMarktask')
                 }
+                if (index === 3) {
+                  this.context.eventHub.emit('refreshScoreport')
+                }
               }
             })
               .padding({
@@ -744,7 +749,7 @@ struct Index {
                 .layoutWeight(1)
             }
             if (this.index === 3) {
-              Empty()
+              Scorereport()
                 .layoutWeight(1)
             }
           }

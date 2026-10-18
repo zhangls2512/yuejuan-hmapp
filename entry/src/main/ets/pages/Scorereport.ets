@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog } from '@kit.ArkUI'
+import { LengthMetrics, LoadingDialog, promptAction } from '@kit.ArkUI'
 import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
@@ -33,13 +33,42 @@ interface StudentScorereportSubjectItem {
   level?: string
 }
 
+interface SchoolClass {
+  school: SchoolClassItem[],
+  class: SchoolClassItem[]
+}
+
+interface SchoolClassItem {
+  id: string,
+  name: string
+}
+
+interface TeacherScorereportItem {
+  id: string,
+  name: string,
+  subject: string,
+  examName: string,
+  examType: string,
+  createTime: number,
+  averageScore: number,
+  scoreStandardDeviation: number,
+  discrimination: number
+}
+
 @ComponentV2
 export default struct Scorereport {
   @Local preferType: SheetType = SheetType.CENTER
   @Local studentScorereportArray: StudentScorereportItem[] = []
+  @Local teacherScorereportArray: TeacherScorereportItem[] = []
   @Local loading: boolean = false
   @Local endLoading: boolean = false
   @Local type: string = ''
+  @Local reportType: string = 'joint'
+  @Local schoolArray: SchoolClassItem[] = []
+  @Local classArray: SchoolClassItem[] = []
+  @Local schoolId: string = ''
+  @Local classId: string = ''
+  @Local subject: string = ''
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
   lastCount = -1
@@ -53,7 +82,21 @@ export default struct Scorereport {
     const accountInfo = await getAccountInfo()
     if (accountInfo) {
       this.type = accountInfo.type
-      if (accountInfo.type === '老师') {
+      if (accountInfo.type === 'teacher') {
+        this.dialogControllerProgress.open()
+        const res = await yjRequest(this.context, '/getSchoolOrClassList')
+        this.dialogControllerProgress.close()
+        if (res !== 'fail') {
+          const schoolclass = JSON.parse(res).data as SchoolClass
+          this.schoolArray = schoolclass.school
+          this.classArray = schoolclass.class
+          if (schoolclass.school.length > 0) {
+            this.schoolId = schoolclass.school[0].id
+          }
+          if (schoolclass.class.length > 0) {
+            this.classId = schoolclass.class[0].id
+          }
+        }
       }
     }
   }
@@ -61,6 +104,347 @@ export default struct Scorereport {
   build() {
     Scroll() {
       Column() {
+        if (this.type === 'teacher') {
+          Row() {
+            Text('类型')
+              .fontWeight(FontWeight.Medium)
+              .margin({
+                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+              })
+            Flex({
+              wrap: FlexWrap.Wrap,
+              space: {
+                main: LengthMetrics.vp(8),
+                cross: LengthMetrics.vp(8)
+              }
+            }) {
+              Row() {
+                Radio({
+                  value: 'joint',
+                  group: '类型'
+                })
+                  .checked(this.reportType === 'joint')
+                  .margin({
+                    right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                  })
+                  .onChange(selected => {
+                    if (selected) {
+                      this.reportType = 'joint'
+                    }
+                  })
+                Text('联考')
+              }
+
+              Row() {
+                Radio({
+                  value: 'school',
+                  group: '类型'
+                })
+                  .checked(this.reportType === 'school')
+                  .margin({
+                    right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                  })
+                  .onChange(selected => {
+                    if (selected) {
+                      this.reportType = 'school'
+                    }
+                  })
+                Text('学校')
+              }
+
+              Row() {
+                Radio({
+                  value: 'class',
+                  group: '类型'
+                })
+                  .checked(this.reportType === 'class')
+                  .margin({
+                    right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                  })
+                  .onChange(selected => {
+                    if (selected) {
+                      this.reportType = 'class'
+                    }
+                  })
+                Text('班级')
+              }
+            }
+            .layoutWeight(1)
+          }
+
+          if (this.reportType === 'school' && this.schoolArray.length > 0) {
+            Row() {
+              Text('学校')
+                .fontWeight(FontWeight.Medium)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Flex({
+                wrap: FlexWrap.Wrap,
+                space: {
+                  main: LengthMetrics.vp(8),
+                  cross: LengthMetrics.vp(8)
+                }
+              }) {
+                ForEach(this.schoolArray, (item: SchoolClassItem) => {
+                  Row() {
+                    Radio({
+                      value: item.id,
+                      group: '学校'
+                    })
+                      .checked(this.schoolId === item.id)
+                      .margin({
+                        right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                      })
+                      .onChange(selected => {
+                        if (selected) {
+                          this.schoolId = item.id
+                        }
+                      })
+                    Text(item.name)
+                      .enableAutoSpacing(true)
+                  }
+                })
+              }
+              .layoutWeight(1)
+            }
+            .margin({
+              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            })
+          }
+          if (this.reportType === 'class' && this.classArray.length > 0) {
+            Row() {
+              Text('班级')
+                .fontWeight(FontWeight.Medium)
+                .margin({
+                  right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                })
+              Flex({
+                wrap: FlexWrap.Wrap,
+                space: {
+                  main: LengthMetrics.vp(8),
+                  cross: LengthMetrics.vp(8)
+                }
+              }) {
+                ForEach(this.classArray, (item: SchoolClassItem) => {
+                  Row() {
+                    Radio({
+                      value: item.id,
+                      group: '班级'
+                    })
+                      .checked(this.classId === item.id)
+                      .margin({
+                        right: $r('sys.float.ohos_id_elements_margin_horizontal_s')
+                      })
+                      .onChange(selected => {
+                        if (selected) {
+                          this.classId = item.id
+                        }
+                      })
+                    Text(item.name)
+                      .enableAutoSpacing(true)
+                  }
+                })
+              }
+              .layoutWeight(1)
+            }
+            .margin({
+              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            })
+          }
+          Row() {
+            Text('科目')
+              .fontWeight(FontWeight.Medium)
+              .margin({
+                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+              })
+            TextInput({
+              placeholder: '请输入科目',
+              text: this.subject!!
+            })
+              .enableAutoSpacing(true)
+              .layoutWeight(1)
+          }
+          .margin({
+            top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+          })
+
+          Button('搜索')
+            .margin({
+              bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
+              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            })
+            .width('100%')
+            .onClick(async () => {
+              if (!this.subject) {
+                await promptAction.openToast({
+                  message: '请输入科目'
+                })
+                return
+              }
+              this.loading = true
+            })
+          Refresh({
+            refreshing: $$this.loading
+          }) {
+            List() {
+              if (this.teacherScorereportArray.length === 0 && !this.loading) {
+                ListItem() {
+                  Text('无数据')
+                }
+                .margin({
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                })
+                .width('100%')
+              }
+              ForEach(this.teacherScorereportArray, (item: TeacherScorereportItem) => {
+                ListItem() {
+                  Column() {
+                    Text(item.name)
+                      .enableAutoSpacing(true)
+                      .fontSize($r('sys.float.ohos_id_text_size_dialog_tittle'))
+                      .fontWeight(FontWeight.Bold)
+                    Text() {
+                      Span('考试名称：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(item.examName)
+                    }
+                    .enableAutoSpacing(true)
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('考试类型：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(item.examType)
+                    }
+                    .enableAutoSpacing(true)
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('科目：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(item.subject)
+                    }
+                    .enableAutoSpacing(true)
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('时间：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(getDateStringFromTimeStamp(item.createTime))
+                    }
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('平均分：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(String(item.averageScore))
+                    }
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('标准差：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(String(item.scoreStandardDeviation))
+                    }
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+
+                    Text() {
+                      Span('原始区分度：')
+                        .fontWeight(FontWeight.Medium)
+                      Span(String(item.discrimination))
+                    }
+                    .margin({
+                      top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                    })
+                  }
+                  .alignItems(HorizontalAlign.Start)
+                  .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+                  .borderColor($r('sys.color.font_primary'))
+                  .borderWidth(1)
+                  .borderRadius($r('sys.float.ohos_id_corner_radius_default_l'))
+                  .padding($r('sys.float.ohos_id_card_margin_middle'))
+                  .width('100%')
+                }
+                .margin({
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                })
+              })
+              if (this.endLoading) {
+                ListItem() {
+                  LoadingProgress()
+                    .width('20%')
+                }
+                .margin({
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                })
+                .width('100%')
+              }
+              ListItem()
+                .margin({
+                  bottom: 80
+                })
+            }
+            .height('100%')
+            .onReachEnd(async () => {
+              if (!this.subject) {
+                return
+              }
+              if (this.teacherScorereportArray.length > 0 && this.lastCount === 10) {
+                this.endLoading = true
+                const res = await yjRequest(this.context, '/getScorereportList', {
+                  type: this.reportType,
+                  id: this.reportType === 'school' ? this.schoolId : this.reportType === 'class' ? this.classId : '',
+                  subject: this.subject,
+                  skip: this.teacherScorereportArray.length,
+                  limit: 10
+                })
+                this.endLoading = false
+                if (res !== 'fail') {
+                  const scorereportArray = JSON.parse(res).data as TeacherScorereportItem[]
+                  this.lastCount = scorereportArray.length
+                  this.teacherScorereportArray = this.teacherScorereportArray.concat(scorereportArray)
+                }
+              }
+            })
+          }
+          .keyboardShortcut('R', [ModifierKey.CTRL], () => {
+            this.loading = true
+          })
+          .layoutWeight(1)
+          .onRefreshing(async () => {
+            if (!this.subject) {
+              this.loading = false
+              return
+            }
+            this.teacherScorereportArray = []
+            this.lastCount = -1
+            const res = await yjRequest(this.context, '/getScorereportList', {
+              type: this.reportType,
+              id: this.reportType === 'school' ? this.schoolId : this.reportType === 'class' ? this.classId : '',
+              subject: this.subject,
+              skip: 0,
+              limit: 10
+            })
+            if (res !== 'fail') {
+              this.teacherScorereportArray = JSON.parse(res).data as TeacherScorereportItem[]
+              this.lastCount = this.teacherScorereportArray.length
+            }
+            this.loading = false
+          })
+        }
         if (this.type === 'student') {
           Refresh({
             refreshing: $$this.loading
@@ -317,10 +701,14 @@ export default struct Scorereport {
       this.preferType = getPreferType(this.UIContext)
       this.context.eventHub.on('refreshScorereport', async () => {
         await this.refreshType()
-        this.loading = true
+        if (this.type === 'student') {
+          this.loading = true
+        }
       })
       await this.refreshType()
-      this.loading = true
+      if (this.type === 'student') {
+        this.loading = true
+      }
     })
     .onDisAppear(() => {
       this.context.eventHub.off('refreshScorereport')

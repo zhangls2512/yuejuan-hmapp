@@ -269,6 +269,7 @@ export default struct Class {
         .keyboardShortcut('R', [ModifierKey.CTRL], () => {
           this.loading = true
         })
+        .layoutWeight(1)
         .onRefreshing(async () => {
           this.classArray = []
           this.lastCount = -1
