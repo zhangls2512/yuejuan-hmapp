@@ -92,39 +92,39 @@ export default struct Mark {
     this.dialogControllerProgress.close()
     if (finishedres !== 'fail') {
       this.finished = JSON.parse(finishedres).count as number
-    }
-    this.dialogControllerProgress.open()
-    const quotares = await yjRequest(this.context, '/getMarkTaskQuota', {
-      id: this.examId,
-      subject: this.subjectName,
-      name: this.markGroupName,
-      type: this.type
-    })
-    this.dialogControllerProgress.close()
-    if (quotares !== 'fail') {
-      this.quota = JSON.parse(quotares).quota as number
-    }
-    this.dialogControllerProgress.open()
-    const marktaskres = await yjRequestStream(this.context, '/getMarkTask', {
-      id: this.examId,
-      subject: this.subjectName,
-      name: this.markGroupName,
-      type: this.type
-    })
-    this.dialogControllerProgress.close()
-    if (marktaskres !== 'fail') {
-      const marktask = JSON.parse(marktaskres).data as Marktask
-      this.answerImage = marktask.answerImage
-      this.marklogList = marktask.marklogList
-      this.markList = marktask.marklogList.map(item => {
-        return {
-          stepScore: item.stepScore.map(i => i[i.length - 1]),
-          excellent: false,
-          typicalMistake: false,
-          doubtful: false
-        } as MarkItem
+      this.dialogControllerProgress.open()
+      const quotares = await yjRequest(this.context, '/getMarkTaskQuota', {
+        id: this.examId,
+        subject: this.subjectName,
+        name: this.markGroupName,
+        type: this.type
       })
-      this.consistencyCheck = marktask.consistencyCheck
+      this.dialogControllerProgress.close()
+      if (quotares !== 'fail') {
+        this.quota = JSON.parse(quotares).quota as number
+        this.dialogControllerProgress.open()
+        const marktaskres = await yjRequestStream(this.context, '/getMarkTask', {
+          id: this.examId,
+          subject: this.subjectName,
+          name: this.markGroupName,
+          type: this.type
+        })
+        this.dialogControllerProgress.close()
+        if (marktaskres !== 'fail') {
+          const marktask = JSON.parse(marktaskres).data as Marktask
+          this.answerImage = marktask.answerImage
+          this.marklogList = marktask.marklogList
+          this.markList = marktask.marklogList.map(item => {
+            return {
+              stepScore: item.stepScore.map(i => i[i.length - 1]),
+              excellent: false,
+              typicalMistake: false,
+              doubtful: false
+            } as MarkItem
+          })
+          this.consistencyCheck = marktask.consistencyCheck
+        }
+      }
     }
   }
 
@@ -322,7 +322,7 @@ export default struct Mark {
             .margin({
               right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
             })
-            .selected(0)
+            .selected(this.markGroupNames.indexOf(this.markGroupName))
             .value(this.markGroupName)
             .onSelect(async (index) => {
               this.markGroupName = this.markGroupNames[index]
