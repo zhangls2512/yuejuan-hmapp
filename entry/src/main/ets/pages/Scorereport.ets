@@ -4,6 +4,9 @@ import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
+import Knowledgepoint from './Knowledgepoint'
+import Scorelist from './Scorelist'
+import Teacherquestion from './Teacherquestion'
 
 interface StudentScorereportItem {
   id: string,
@@ -52,11 +55,43 @@ interface TeacherScorereportItem {
   createTime: number,
   averageScore: number,
   scoreStandardDeviation: number,
+  discrimination: number,
+  question: TeacherQuestionItem[],
+  knowledgepoint: KnowledgepointItem[],
+  student: TeacherStudentItem[]
+}
+
+export interface TeacherStudentItem {
+  account: string,
+  totalScoreWithExtra: number,
+  totalScoreWithoutExtra: number,
+  extraTotalScore: number,
+  fuScore?: number,
+  level?: string,
+  jointRank: number,
+  schoolRank?: number,
+  classRank?: number
+}
+
+export interface TeacherQuestionItem {
+  name: string,
+  averageScore: number,
+  scoringRate: number,
+  scoreStandardDeviation: number,
   discrimination: number
+}
+
+export interface KnowledgepointItem {
+  name: string,
+  questionName: string[],
+  scoringRate: number
 }
 
 @ComponentV2
 export default struct Scorereport {
+  @Local isShowTeacherquestionSheet: boolean = false
+  @Local isShowKnowledgepointSheet: boolean = false
+  @Local isShowScorelistSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local studentScorereportArray: StudentScorereportItem[] = []
   @Local teacherScorereportArray: TeacherScorereportItem[] = []
@@ -71,6 +106,10 @@ export default struct Scorereport {
   @Local subject: string = ''
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
+  scorereportId = ''
+  teacherQuestion: TeacherQuestionItem[] = []
+  knowledgepoint: KnowledgepointItem[] = []
+  student: TeacherStudentItem[] = []
   lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
@@ -99,6 +138,29 @@ export default struct Scorereport {
         }
       }
     }
+  }
+
+  @Builder
+  TeacherquestionSheetBuilder() {
+    Teacherquestion({
+      scorereportId: this.scorereportId,
+      question: this.teacherQuestion
+    })
+  }
+
+  @Builder
+  KnowledgepointSheetBuilder() {
+    Knowledgepoint({
+      knowledgepoint: this.knowledgepoint
+    })
+  }
+
+  @Builder
+  ScorelistSheetBuilder() {
+    Scorelist({
+      scorereportId: this.scorereportId,
+      student: this.student
+    })
   }
 
   build() {
@@ -369,6 +431,53 @@ export default struct Scorereport {
                     .margin({
                       top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                     })
+
+                    if (item.subject !== '多学科') {
+                      Row() {
+                        Text('小题分析')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .fontWeight(FontWeight.Medium)
+                          .textAlign(TextAlign.Center)
+                          .width('30%')
+                          .onClick(() => {
+                            this.scorereportId = item.id
+                            this.teacherQuestion = item.question
+                            this.isShowTeacherquestionSheet = true
+                          })
+                        Text('|')
+                          .fontColor($r('sys.color.font_secondary'))
+                          .textAlign(TextAlign.Center)
+                          .width('5%')
+                        Text('知识点分析')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .fontWeight(FontWeight.Medium)
+                          .textAlign(TextAlign.Center)
+                          .width('30%')
+                          .onClick(() => {
+                            this.scorereportId = item.id
+                            this.knowledgepoint = item.knowledgepoint
+                            this.isShowKnowledgepointSheet = true
+                          })
+                        Text('|')
+                          .fontColor($r('sys.color.font_secondary'))
+                          .textAlign(TextAlign.Center)
+                          .width('5%')
+                        Text('成绩单')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .fontWeight(FontWeight.Medium)
+                          .textAlign(TextAlign.Center)
+                          .width('30%')
+                          .onClick(() => {
+                            this.scorereportId = item.id
+                            this.student = item.student
+                            this.isShowScorelistSheet = true
+                          })
+                      }
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+                      })
+                      .width('100%')
+                    }
                   }
                   .alignItems(HorizontalAlign.Start)
                   .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
@@ -417,6 +526,12 @@ export default struct Scorereport {
                   this.lastCount = scorereportArray.length
                   this.teacherScorereportArray = this.teacherScorereportArray.concat(scorereportArray)
                 }
+              }
+            })
+            .bindSheet(this.isShowKnowledgepointSheet!!, this.KnowledgepointSheetBuilder(), {
+              preferType: this.preferType,
+              title: {
+                title: '知识点分析'
               }
             })
           }
@@ -688,9 +803,21 @@ export default struct Scorereport {
             }
             this.loading = false
           })
+          .bindSheet(this.isShowKnowledgepointSheet!!, this.KnowledgepointSheetBuilder(), {
+            preferType: this.preferType,
+            title: {
+              title: '知识点掌握情况'
+            }
+          })
         }
       }
       .alignItems(HorizontalAlign.Start)
+      .bindSheet(this.isShowTeacherquestionSheet!!, this.TeacherquestionSheetBuilder(), {
+        preferType: this.preferType,
+        title: {
+          title: '小题分析'
+        }
+      })
     }
     .padding({
       left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),
@@ -712,6 +839,12 @@ export default struct Scorereport {
     })
     .onDisAppear(() => {
       this.context.eventHub.off('refreshScorereport')
+    })
+    .bindSheet(this.isShowScorelistSheet!!, this.ScorelistSheetBuilder(), {
+      preferType: this.preferType,
+      title: {
+        title: '成绩单'
+      }
     })
   }
 }
