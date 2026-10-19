@@ -392,7 +392,7 @@ export default struct Setting {
                 }
               })
               .onClick(async () => {
-                await openLink(this.context, 'https://docs.qq.com/doc/p/2bde62f6c2aaea97fbcca04c929c284005326d37')
+                await openLink(this.context, 'https://docs.qq.com/doc/p/1c92e76692cb4c6ceaf0e57615e2f9477acbe097')
               })
 
               Divider()
@@ -462,7 +462,7 @@ export default struct Setting {
                 }
               })
               .onClick(async () => {
-                await openLink(this.context, 'https://docs.qq.com/doc/p/bdc2799638a46746599c68d82697b10a2becb2e4')
+                await openLink(this.context, 'https://docs.qq.com/doc/p/0aed4c1029c5784eb1de0afb178ae84b6a687241')
               })
             }
             .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
