@@ -1,19 +1,43 @@
 import { common } from '@kit.AbilityKit'
 import { LoadingDialog, promptAction } from '@kit.ArkUI'
+import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
-import { TeacherStudentItem } from './Scorereport'
+import Knowledgepoint from './Knowledgepoint'
+import { KnowledgepointItem, TeacherStudentItem } from './Scorereport'
+import Studentquestion from './Studentquestion'
 
 @ComponentV2
 export default struct Scorelist {
   @Param scorereportId: string = ''
   @Param student: TeacherStudentItem[] = []
+  @Local isShowStudentquestionSheet: boolean = false
+  @Local isShowKnowledgepointSheet: boolean = false
+  @Local preferType: SheetType = SheetType.CENTER
   @Local studentMap: Record<string, string> = {}
-  context = this.getUIContext().getHostContext() as common.UIAbilityContext
+  UIContext = this.getUIContext()
+  context = this.UIContext.getHostContext() as common.UIAbilityContext
+  studentAccount = ''
+  knowledgepoint: KnowledgepointItem[] = []
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
     })
   })
+
+  @Builder
+  StudentquestionSheetBuilder() {
+    Studentquestion({
+      scorereportId: this.scorereportId,
+      studentAccount: this.studentAccount
+    })
+  }
+
+  @Builder
+  KnowledgepointSheetBuilder() {
+    Knowledgepoint({
+      knowledgepoint: this.knowledgepoint
+    })
+  }
 
   build() {
     List() {
@@ -293,10 +317,9 @@ export default struct Scorelist {
                 .backgroundColor($r('sys.color.interactive_pressed'))
               }
             })
-            .onClick(async () => {
-              await promptAction.openToast({
-                message: '待开发'
-              })
+            .onClick(() => {
+              this.studentAccount = item.account
+              this.isShowStudentquestionSheet = true
             })
 
             Divider()
@@ -330,9 +353,16 @@ export default struct Scorelist {
               }
             })
             .onClick(async () => {
-              await promptAction.openToast({
-                message: '待开发'
+              this.dialogControllerProgress.open()
+              const res = await yjRequest(this.context, '/getStudentKnowledgepointList', {
+                id: this.scorereportId,
+                studentAccount: item.account
               })
+              this.dialogControllerProgress.close()
+              if (res !== 'fail') {
+                this.knowledgepoint = JSON.parse(res).data as KnowledgepointItem[]
+                this.isShowKnowledgepointSheet = true
+              }
             })
           }
           .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
@@ -343,6 +373,14 @@ export default struct Scorelist {
           top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
         })
       })
+
+      ListItem()
+        .bindSheet(this.isShowStudentquestionSheet!!, this.StudentquestionSheetBuilder(), {
+          preferType: this.preferType,
+          title: {
+            title: '小题作答情况'
+          }
+        })
     }
     .padding({
       bottom: $r('sys.float.ohos_id_default_padding_bottom_fixed'),
@@ -350,6 +388,7 @@ export default struct Scorelist {
       right: $r('sys.float.ohos_id_elements_margin_horizontal_l')
     })
     .onAppear(async () => {
+      this.preferType = getPreferType(this.UIContext)
       this.dialogControllerProgress.open()
       const res = await yjRequest(this.context, '/getScorereportStudentMap', {
         id: this.scorereportId
@@ -357,6 +396,12 @@ export default struct Scorelist {
       this.dialogControllerProgress.close()
       if (res !== 'fail') {
         this.studentMap = JSON.parse(res).data as Record<string, string>
+      }
+    })
+    .bindSheet(this.isShowKnowledgepointSheet!!, this.KnowledgepointSheetBuilder(), {
+      preferType: this.preferType,
+      title: {
+        title: '知识点掌握情况'
       }
     })
   }

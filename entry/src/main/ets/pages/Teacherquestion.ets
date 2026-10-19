@@ -1,17 +1,29 @@
-import { common } from '@kit.AbilityKit'
-import { LoadingDialog, promptAction } from '@kit.ArkUI'
+import { LoadingDialog } from '@kit.ArkUI'
+import { getPreferType } from '../common/Prefertype'
+import Questionandanswer from './Questionandanswer'
 import { TeacherQuestionItem } from './Scorereport'
 
 @ComponentV2
 export default struct Teacherquestion {
+  @Provider() isShowQuestionandanswerSheet: boolean = false
   @Param scorereportId: string = ''
   @Param question: TeacherQuestionItem[] = []
-  context = this.getUIContext().getHostContext() as common.UIAbilityContext
+  @Local preferType: SheetType = SheetType.CENTER
+  UIContext = this.getUIContext()
+  questionName = ''
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
       content: '请求中...'
     })
   })
+
+  @Builder
+  QuestionandanswerSheetBuilder() {
+    Questionandanswer({
+      scorereportId: this.scorereportId,
+      questionName: this.questionName
+    })
+  }
 
   build() {
     List() {
@@ -150,10 +162,9 @@ export default struct Teacherquestion {
                 .backgroundColor($r('sys.color.interactive_pressed'))
               }
             })
-            .onClick(async () => {
-              await promptAction.openToast({
-                message: '待开发'
-              })
+            .onClick(() => {
+              this.questionName = item.name
+              this.isShowQuestionandanswerSheet = true
             })
           }
           .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
@@ -164,11 +175,21 @@ export default struct Teacherquestion {
           top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
         })
       })
+      ListItem()
+        .bindSheet(this.isShowQuestionandanswerSheet!!, this.QuestionandanswerSheetBuilder(), {
+          preferType: this.preferType,
+          title: {
+            title: '题目'
+          }
+        })
     }
     .padding({
       bottom: $r('sys.float.ohos_id_default_padding_bottom_fixed'),
       left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),
       right: $r('sys.float.ohos_id_elements_margin_horizontal_l')
+    })
+    .onAppear(() => {
+      this.preferType = getPreferType(this.UIContext)
     })
   }
 }
