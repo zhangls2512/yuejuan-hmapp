@@ -4,6 +4,7 @@ import { getAccountInfo } from '../common/Account'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
+import Answerimage from './Answerimage'
 import Knowledgepoint from './Knowledgepoint'
 import Scorelist from './Scorelist'
 import Studentquestion from './Studentquestion'
@@ -100,6 +101,7 @@ export interface KnowledgepointItem {
 export default struct Scorereport {
   @Local isShowTeacherquestionSheet: boolean = false
   @Local isShowStudentquestionSheet: boolean = false
+  @Local isShowAnswerimageSheet: boolean = false
   @Local isShowKnowledgepointSheet: boolean = false
   @Local isShowScorelistSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
@@ -121,6 +123,7 @@ export default struct Scorereport {
   knowledgepoint: KnowledgepointItem[] = []
   knowledgepointTitle = ''
   student: TeacherStudentItem[] = []
+  studentAccount = ''
   lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
@@ -163,6 +166,14 @@ export default struct Scorereport {
   StudentquestionSheetBuilder() {
     Studentquestion({
       scorereportId: this.scorereportId
+    })
+  }
+
+  @Builder
+  AnswerimageSheetBuilder() {
+    Answerimage({
+      scorereportId: this.scorereportId,
+      studentAccount: this.studentAccount
     })
   }
 
@@ -699,11 +710,9 @@ export default struct Scorereport {
                           .fontWeight(FontWeight.Medium)
                           .textAlign(TextAlign.Center)
                           .width('30%')
-                          .onClick(async () => {
+                          .onClick(() => {
                             this.scorereportId = item.id
-                            await promptAction.openToast({
-                              message: '待开发'
-                            })
+                            this.isShowAnswerimageSheet = true
                           })
                         Text('|')
                           .fontColor($r('sys.color.font_tertiary'))
@@ -879,6 +888,13 @@ export default struct Scorereport {
             this.loading = false
           })
         }
+        Row()
+          .bindSheet(this.isShowAnswerimageSheet!!, this.AnswerimageSheetBuilder(), {
+            preferType: this.preferType,
+            title: {
+              title: '原卷'
+            }
+          })
       }
       .alignItems(HorizontalAlign.Start)
       .bindSheet(this.isShowStudentquestionSheet!!, this.StudentquestionSheetBuilder(), {

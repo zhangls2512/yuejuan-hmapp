@@ -49,11 +49,11 @@ interface HistoryMarklogListItem {
 @ComponentV2
 export default struct Mark {
   @Consumer() isShowMarkSheet: boolean = false
-  @Local showHistoryMarklog: boolean = false
   @Param examId: string = ''
   @Param subjectName: string = ''
   @Param type: string = ''
   @Param markGroupNames: string[] = []
+  @Local showHistoryMarklog: boolean = false
   @Local markGroupName: string = ''
   @Local finished: number = 0
   @Local quota: number = 0
@@ -89,27 +89,22 @@ export default struct Mark {
       name: this.markGroupName,
       type: this.type
     })
-    this.dialogControllerProgress.close()
     if (finishedres !== 'fail') {
       this.finished = JSON.parse(finishedres).count as number
-      this.dialogControllerProgress.open()
       const quotares = await yjRequest(this.context, '/getMarkTaskQuota', {
         id: this.examId,
         subject: this.subjectName,
         name: this.markGroupName,
         type: this.type
       })
-      this.dialogControllerProgress.close()
       if (quotares !== 'fail') {
         this.quota = JSON.parse(quotares).quota as number
-        this.dialogControllerProgress.open()
         const marktaskres = await yjRequestStream(this.context, '/getMarkTask', {
           id: this.examId,
           subject: this.subjectName,
           name: this.markGroupName,
           type: this.type
         })
-        this.dialogControllerProgress.close()
         if (marktaskres !== 'fail') {
           const marktask = JSON.parse(marktaskres).data as Marktask
           this.answerImage = marktask.answerImage
@@ -126,6 +121,7 @@ export default struct Mark {
         }
       }
     }
+    this.dialogControllerProgress.close()
   }
 
   @Builder
@@ -135,18 +131,16 @@ export default struct Mark {
         Row() {
           Text('题号')
             .fontWeight(FontWeight.Medium)
-            .margin({
-              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-            })
             .textAlign(TextAlign.Center)
             .width('20%')
+          Blank()
+            .width('5%')
           Text('分数')
             .fontWeight(FontWeight.Medium)
-            .margin({
-              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-            })
             .textAlign(TextAlign.Center)
             .width('20%')
+          Blank()
+            .width('5%')
           Text('存疑')
             .fontWeight(FontWeight.Medium)
             .textAlign(TextAlign.Center)
@@ -170,23 +164,20 @@ export default struct Mark {
                 Row() {
                   Text(item.questionName)
                     .enableAutoSpacing(true)
-                    .margin({
-                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                    })
                     .textAlign(TextAlign.Center)
                     .width('20%')
+                  Blank()
+                    .width('5%')
                   Text(String(item.totalScore))
-                    .margin({
-                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                    })
                     .textAlign(TextAlign.Center)
                     .width('20%')
+                  Blank()
+                    .width('5%')
                   Text(item.doubtful ? '是' : '否')
-                    .margin({
-                      right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                    })
                     .textAlign(TextAlign.Center)
                     .width('20%')
+                  Blank()
+                    .width('5%')
                   Button('回评')
                     .width('20%')
                     .onClick(async () => {
@@ -337,7 +328,6 @@ export default struct Mark {
             .margin({
               right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
             })
-
           Blank()
           if (this.huiping) {
             Text('继续阅卷')
@@ -360,14 +350,12 @@ export default struct Mark {
         .width('100%')
 
         Row() {
-          Column() {
-            List() {
-              ForEach(this.answerImage, (item: string) => {
-                ListItem() {
-                  Image(item)
-                }
-              })
-            }
+          List() {
+            ForEach(this.answerImage, (item: string) => {
+              ListItem() {
+                Image(item)
+              }
+            })
           }
           .width('60%')
 
@@ -499,9 +487,6 @@ export default struct Mark {
                           if (res !== 'fail') {
                             await this.getMarkTask()
                           }
-                          if (res === 'fail') {
-                            return
-                          }
                         }
                       })
                     Button('提交问题卷')
@@ -536,9 +521,6 @@ export default struct Mark {
                                 message: '提交成功'
                               })
                               await this.getMarkTask()
-                            }
-                            if (res === 'fail') {
-                              return
                             }
                           }
                         }

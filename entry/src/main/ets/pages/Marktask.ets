@@ -1,8 +1,9 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog, promptAction, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
+import { LoadingDialog, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
+import Dealquestion from './Dealquestion'
 import { ExamSubjectItem } from './Exam'
 import Mark from './Mark'
 import Markprogress from './Markprogress'
@@ -22,6 +23,7 @@ interface MarktaskItem {
 @ComponentV2
 export default struct Marktask {
   @Provider() isShowMarkSheet: boolean = false
+  @Provider() isShowDealquestionSheet: boolean = false
   @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0
@@ -54,6 +56,14 @@ export default struct Marktask {
   @Builder
   MarkprogressSheetBuilder() {
     Markprogress({
+      examId: this.examId,
+      subjectName: this.subjectName
+    })
+  }
+
+  @Builder
+  DealquestionSheetBuilder() {
+    Dealquestion({
       examId: this.examId,
       subjectName: this.subjectName
     })
@@ -212,10 +222,10 @@ export default struct Marktask {
                           })
                         Text('处理问题卷')
                           .fontColor($r('sys.color.font_emphasize'))
-                          .onClick(async () => {
-                            await promptAction.openToast({
-                              message: '待开发'
-                            })
+                          .onClick(() => {
+                            this.examId = item.examId
+                            this.subjectName = item.subject.name
+                            this.isShowDealquestionSheet = true
                           })
                       }
                       .margin({
@@ -246,10 +256,10 @@ export default struct Marktask {
                           })
                         Text('处理问题卷')
                           .fontColor($r('sys.color.font_emphasize'))
-                          .onClick(async () => {
-                            await promptAction.openToast({
-                              message: '待开发'
-                            })
+                          .onClick(() => {
+                            this.examId = item.examId
+                            this.subjectName = item.subject.name
+                            this.isShowDealquestionSheet = true
                           })
                       }
                       .margin({
@@ -324,6 +334,9 @@ export default struct Marktask {
           }
           this.loading = false
         })
+
+        Row()
+          .bindContentCover(this.isShowDealquestionSheet!!, this.DealquestionSheetBuilder(), ModalTransition.ALPHA)
       }
       .alignItems(HorizontalAlign.Start)
       .bindContentCover(this.isShowMarkSheet!!, this.MarkSheetBuilder(), ModalTransition.ALPHA)

@@ -51,19 +51,38 @@ export async function readUriDataurl(uri: string) {
   }
 }
 
-export async function getTransparentImageDataurl(dataurl: string) {
+export async function getDataurlImageSize(dataurl: string): Promise<image.Size> {
   if (!dataurl) {
-    return ''
+    return {
+      height: 0,
+      width: 0
+    }
   }
   const base64 = dataurl.split(',')[1]
   const decoded = new util.Base64Helper().decodeSync(base64)
   const imageSource = image.createImageSource(decoded.buffer)
   const imageInfo = await imageSource.getImageInfo()
   await imageSource.release()
+  return imageInfo.size
+}
+
+export async function getRawFileImageSize(context: Context, name: string) {
+  const fileData = context.resourceManager.getRawFileContentSync(name)
+  const imageSource = image.createImageSource(fileData.buffer)
+  const imageInfo = await imageSource.getImageInfo()
+  await imageSource.release()
+  return imageInfo.size
+}
+
+export async function getTransparentImageDataurl(dataurl: string) {
+  if (!dataurl) {
+    return ''
+  }
+  const size = await getDataurlImageSize(dataurl)
   const imagePixelMap = image.createEmptyPixelMap({
     size: {
-      height: imageInfo.size.height,
-      width: imageInfo.size.width
+      height: size.height,
+      width: size.width
     }
   })
   const imagePacker = image.createImagePacker()
@@ -74,6 +93,11 @@ export async function getTransparentImageDataurl(dataurl: string) {
   await imagePacker.release()
   await imagePixelMap.release()
   return 'data:image/png;base64,' + new util.Base64Helper().encodeToStringSync(new Uint8Array(res))
+}
+
+export function getRawFileImageDataurl(context: Context, name: string) {
+  const fileData = context.resourceManager.getRawFileContentSync(name)
+  return 'data:image/png;base64,' + new util.Base64Helper().encodeToStringSync(fileData)
 }
 
 export async function write(path: string, content: string) {

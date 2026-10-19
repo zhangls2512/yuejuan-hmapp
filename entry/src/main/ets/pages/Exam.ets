@@ -1,10 +1,11 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog, promptAction, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
+import { LoadingDialog, SegmentButtonV2Items, TabSegmentButtonV2 } from '@kit.ArkUI'
 import { getAccountInfo } from '../common/Account'
 import copy from '../common/Pasteboard'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
+import Dealquestion from './Dealquestion'
 import Markprogress from './Markprogress'
 
 export interface ExamSubjectItem {
@@ -22,6 +23,7 @@ interface ExamItem {
 
 @ComponentV2
 export default struct Exam {
+  @Provider() isShowDealquestionSheet: boolean = false
   @Local isShowMarkprogressSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local selectedIndex: number = 0
@@ -48,6 +50,14 @@ export default struct Exam {
   @Builder
   MarkprogressSheetBuilder() {
     Markprogress({
+      examId: this.examId,
+      subjectName: this.subjectName
+    })
+  }
+
+  @Builder
+  DealquestionSheetBuilder() {
+    Dealquestion({
       examId: this.examId,
       subjectName: this.subjectName
     })
@@ -262,10 +272,10 @@ export default struct Exam {
                             })
                           Text('处理问题卷')
                             .fontColor($r('sys.color.font_emphasize'))
-                            .onClick(async () => {
-                              await promptAction.openToast({
-                                message: '待开发'
-                              })
+                            .onClick(() => {
+                              this.examId = item.examId
+                              this.subjectName = subjectItem.name
+                              this.isShowDealquestionSheet = true
                             })
                         }
                         if (subjectItem.markStatus === 'end') {
@@ -497,6 +507,7 @@ export default struct Exam {
         })
       }
       .alignItems(HorizontalAlign.Start)
+      .bindContentCover(this.isShowDealquestionSheet!!, this.DealquestionSheetBuilder(), ModalTransition.ALPHA)
     }
     .padding({
       left: $r('sys.float.ohos_id_elements_margin_horizontal_l'),

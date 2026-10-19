@@ -1,7 +1,8 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog, promptAction } from '@kit.ArkUI'
+import { LoadingDialog } from '@kit.ArkUI'
 import { getPreferType } from '../common/Prefertype'
 import { yjRequest } from '../common/Request'
+import Answerimage from './Answerimage'
 import Knowledgepoint from './Knowledgepoint'
 import { KnowledgepointItem, TeacherStudentItem } from './Scorereport'
 import Studentquestion from './Studentquestion'
@@ -10,6 +11,7 @@ import Studentquestion from './Studentquestion'
 export default struct Scorelist {
   @Param scorereportId: string = ''
   @Param student: TeacherStudentItem[] = []
+  @Local isShowAnswerimageSheet: boolean = false
   @Local isShowStudentquestionSheet: boolean = false
   @Local isShowKnowledgepointSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
@@ -23,6 +25,14 @@ export default struct Scorelist {
       content: '请求中...'
     })
   })
+
+  @Builder
+  AnswerimageSheetBuilder() {
+    Answerimage({
+      scorereportId: this.scorereportId,
+      studentAccount: this.studentAccount
+    })
+  }
 
   @Builder
   StudentquestionSheetBuilder() {
@@ -281,10 +291,9 @@ export default struct Scorelist {
                 .backgroundColor($r('sys.color.interactive_pressed'))
               }
             })
-            .onClick(async () => {
-              await promptAction.openToast({
-                message: '待开发'
-              })
+            .onClick(() => {
+              this.studentAccount = item.account
+              this.isShowAnswerimageSheet = true
             })
 
             Divider()
@@ -373,7 +382,13 @@ export default struct Scorelist {
           top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
         })
       })
-
+      ListItem()
+        .bindSheet(this.isShowAnswerimageSheet!!, this.AnswerimageSheetBuilder(), {
+          preferType: this.preferType,
+          title: {
+            title: '原卷'
+          }
+        })
       ListItem()
         .bindSheet(this.isShowStudentquestionSheet!!, this.StudentquestionSheetBuilder(), {
           preferType: this.preferType,
