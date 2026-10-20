@@ -176,7 +176,7 @@ struct About {
               Column() {
                 Text('邀请测试')
                   .fontWeight(FontWeight.Medium)
-                Text('https://appgallery.huawei.com/apptest/待补充')
+                Text('https://appgallery.huawei.com/apptest/AbN5vJgP7M2')
                   .fontColor($r('sys.color.font_secondary'))
                   .fontSize($r('sys.float.ohos_id_text_size_body2'))
                   .margin({
@@ -208,10 +208,7 @@ struct About {
               }
             })
             .onClick(async () => {
-              await promptAction.openToast({
-                message: '敬请期待'
-              })
-              //await openLink(this.context, 'https://appgallery.huawei.com/apptest/待补充')
+              await openLink(this.context, 'https://appgallery.huawei.com/apptest/AbN5vJgP7M2')
             })
 
             Divider()
