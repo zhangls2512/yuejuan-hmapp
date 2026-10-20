@@ -208,7 +208,10 @@ struct About {
               }
             })
             .onClick(async () => {
-              await openLink(this.context, 'https://appgallery.huawei.com/apptest/待补充')
+              await promptAction.openToast({
+                message: '敬请期待'
+              })
+              //await openLink(this.context, 'https://appgallery.huawei.com/apptest/待补充')
             })
 
             Divider()

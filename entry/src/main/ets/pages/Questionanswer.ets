@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit'
 import { LoadingDialog } from '@kit.ArkUI'
+import { saveImageDataurl } from '../common/File'
 import { yjRequestStream } from '../common/Request'
 
 interface QuestionAnswer {
@@ -44,14 +45,25 @@ export default struct Questionanswer {
           })
         }
         ForEach(this.questionAnswer.answerImage, (item: string, index) => {
-          ListItem() {
-            if (item) {
-              Image(item)
+          if (!item) {
+            ListItem() {
+              Image($r('app.media.noimage'))
             }
+            .margin({
+              top: index === 0 ? $r('sys.float.ohos_id_elements_margin_vertical_m') : 0
+            })
           }
-          .margin({
-            top: index === 0 ? $r('sys.float.ohos_id_elements_margin_vertical_m') : 0
-          })
+          if (item) {
+            ListItem() {
+              Image(item)
+                .onClick(async () => {
+                  await saveImageDataurl(this.context, item)
+                })
+            }
+            .margin({
+              top: index === 0 ? $r('sys.float.ohos_id_elements_margin_vertical_m') : 0
+            })
+          }
         })
       }
     }

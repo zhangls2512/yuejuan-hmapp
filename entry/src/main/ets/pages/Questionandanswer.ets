@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit'
 import { LoadingDialog } from '@kit.ArkUI'
+import { saveImageDataurl } from '../common/File'
 import { yjRequestStream } from '../common/Request'
 
 interface QuestionAnswer {
@@ -35,6 +36,11 @@ export default struct Questionandanswer {
             if (this.questionAnswer.question) {
               Image(this.questionAnswer.question)
                 .layoutWeight(1)
+                .onClick(async () => {
+                  if (this.questionAnswer) {
+                    await saveImageDataurl(this.context, this.questionAnswer.question)
+                  }
+                })
             }
           }
         }
@@ -49,6 +55,11 @@ export default struct Questionandanswer {
             if (this.questionAnswer.answer) {
               Image(this.questionAnswer.answer)
                 .layoutWeight(1)
+                .onClick(async () => {
+                  if (this.questionAnswer) {
+                    await saveImageDataurl(this.context, this.questionAnswer.answer)
+                  }
+                })
             }
           }
         }

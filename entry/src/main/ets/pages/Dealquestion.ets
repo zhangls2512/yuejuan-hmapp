@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit'
 import { LengthMetrics, LoadingDialog, uiMaterial, window } from '@kit.ArkUI'
 import { deviceInfo } from '@kit.BasicServicesKit'
 import { hdsEffect } from '@kit.UIDesignKit'
-import { getTransparentImageDataurl } from '../common/File'
+import { getTransparentImageDataurl, saveImageDataurl } from '../common/File'
 import { yjRequest, yjRequestStream } from '../common/Request'
 
 interface QuestionMarklogItem {
@@ -21,6 +21,7 @@ interface MarkItem {
 
 interface QuestionMarklogInfo {
   answerImage: string[],
+  traceImage: string[],
   questionReason: string,
   questionNewAccount: string,
   studentAccount: string,
@@ -43,6 +44,7 @@ export default struct Dealquestion {
   @Param subjectName: string = ''
   @Local showQuestionMarklogList: boolean = false
   @Local answerImage: string[] = []
+  @Local traceImage: string[] = []
   @Local marklogList: MarklogListItem[] = []
   @Local markList: MarkItem[] = []
   @Local questionReason: string = ''
@@ -62,6 +64,7 @@ export default struct Dealquestion {
 
   clear() {
     this.answerImage = []
+    this.traceImage = []
     this.marklogList = []
     this.markList = []
     this.questionReason = ''
@@ -126,6 +129,7 @@ export default struct Dealquestion {
                       if (marklogres !== 'fail') {
                         const markloginfo = JSON.parse(marklogres).data as QuestionMarklogInfo
                         this.answerImage = markloginfo.answerImage
+                        this.traceImage = markloginfo.traceImage
                         this.marklogList = markloginfo.marklogList
                         this.markList = markloginfo.marklogList.map(item => {
                           return {
@@ -283,9 +287,26 @@ export default struct Dealquestion {
                 top: $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             }
-            ForEach(this.answerImage, (item: string) => {
+            ForEach(this.answerImage, (item: string, index) => {
               ListItem() {
-                Image(item)
+                Stack() {
+                  if (!item) {
+                    Image($r('app.media.noimage'))
+                  }
+                  if (item) {
+                    Image(item)
+                    if (this.traceImage.length > 0) {
+                      Image(this.traceImage[index])
+                    }
+                  }
+                }
+                .alignContent(Alignment.TopStart)
+                .syncLoad(false)
+                .onClick(async () => {
+                  if (item) {
+                    await saveImageDataurl(this.context, item)
+                  }
+                })
               }
             })
           }
@@ -380,11 +401,12 @@ export default struct Dealquestion {
                   Button('提交')
                     .width('100%')
                     .onClick(async () => {
-                      const traceImage: string[] = []
-                      for (let i = 0; i < this.answerImage.length; i++) {
-                        const item = this.answerImage[i]
-                        const image = await getTransparentImageDataurl(item)
-                        traceImage.push(image)
+                      if (this.traceImage.length === 0) {
+                        for (let i = 0; i < this.answerImage.length; i++) {
+                          const item = this.answerImage[i]
+                          const image = await getTransparentImageDataurl(item)
+                          this.traceImage.push(image)
+                        }
                       }
                       for (let i = 0; i < this.markList.length; i++) {
                         const item = this.markList[i]
@@ -392,7 +414,7 @@ export default struct Dealquestion {
                         const res = await yjRequest(this.context, '/submitQuestionMarklog', {
                           id: this.marklogList[i].id,
                           stepScore: item.stepScore,
-                          traceImage: traceImage,
+                          traceImage: this.traceImage,
                           excellent: item.excellent,
                           typicalMistake: item.typicalMistake
                         })

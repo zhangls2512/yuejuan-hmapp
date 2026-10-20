@@ -1,9 +1,10 @@
 import { uniformTypeDescriptor } from '@kit.ArkData'
 import { util } from '@kit.ArkTS'
 import { promptAction } from '@kit.ArkUI'
-import { fileIo } from '@kit.CoreFileKit'
+import { fileIo, fileUri } from '@kit.CoreFileKit'
 import { fileManagerService } from '@kit.FileManagerServiceKit'
 import { image } from '@kit.ImageKit'
+import { photoAccessHelper } from '@kit.MediaLibraryKit'
 
 export async function read(path: string) {
   try {
@@ -34,7 +35,7 @@ export async function readUri(uri: string) {
   }
 }
 
-export async function readUriDataurl(uri: string) {
+export async function readUriImageDataurl(uri: string) {
   try {
     const file = fileIo.openSync(uri)
     const size = fileIo.statSync(uri).size
@@ -72,6 +73,23 @@ export async function getRawFileImageSize(context: Context, name: string) {
   const imageInfo = await imageSource.getImageInfo()
   await imageSource.release()
   return imageInfo.size
+}
+
+export async function getDataurlImagePixelMap(dataurl: string) {
+  const base64 = dataurl.split(',')[1]
+  const decoded = new util.Base64Helper().decodeSync(base64)
+  const imageSource = image.createImageSource(decoded.buffer)
+  const imagePixelMap = await imageSource.createPixelMap()
+  await imageSource.release()
+  return imagePixelMap
+}
+
+export async function getRawFileImagePixelMap(context: Context, name: string) {
+  const fileData = context.resourceManager.getRawFileContentSync(name)
+  const imageSource = image.createImageSource(fileData.buffer)
+  const imagePixelMap = await imageSource.createPixelMap()
+  await imageSource.release()
+  return imagePixelMap
 }
 
 export async function getTransparentImageDataurl(dataurl: string) {
@@ -126,6 +144,37 @@ export async function writeUri(uri: string, content: string) {
       message: '发生错误，错误码：' + err.code + (err.message ? '，错误信息：' + err.message : '')
     })
   }
+}
+
+export async function saveImageDataurl(context: Context, dataurl: string) {
+  if (!fileIo.accessSync(context.tempDir + '/image/')) {
+    await fileIo.mkdir(context.tempDir + '/image/')
+  }
+  const houzhui = dataurl.split(';')[0].split('/')[1]
+  const path = context.tempDir + '/image/' + Date.now() + '.' + houzhui
+  const base64 = dataurl.split(',')[1]
+  const decoded = new util.Base64Helper().decodeSync(base64)
+  const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC)
+  await fileIo.write(file.fd, decoded.buffer)
+  fileIo.closeSync(file)
+  const uri = fileUri.getUriFromPath(path)
+  const phAccessHelper = photoAccessHelper.getPhotoAccessHelper(context)
+  const uris = await phAccessHelper.showAssetsCreationDialog([uri], [{
+    fileNameExtension: houzhui,
+    photoType: photoAccessHelper.PhotoType.IMAGE
+  }])
+  await phAccessHelper.release()
+  if (uris.length === 1) {
+    const srcFile = fileIo.openSync(uri)
+    const destFile = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY)
+    await fileIo.copyFile(srcFile.fd, destFile.fd)
+    fileIo.closeSync(srcFile)
+    fileIo.closeSync(destFile)
+    await promptAction.openToast({
+      message: '保存成功'
+    })
+  }
+  await fileIo.unlink(path)
 }
 
 export function getFileSize(path: string) {

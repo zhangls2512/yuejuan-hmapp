@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit'
 import { LoadingDialog } from '@kit.ArkUI'
-import { getRawFileImageDataurl } from '../common/File'
+import { getRawFileImageDataurl, saveImageDataurl } from '../common/File'
 import { yjRequestStream } from '../common/Request'
 
 interface AnswerImage {
@@ -48,9 +48,16 @@ export default struct Answerimage {
                   right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
                 })
             }
+            if (!item) {
+              Image($r('app.media.noimage'))
+                .layoutWeight(1)
+            }
             if (item) {
               Image(item)
                 .layoutWeight(1)
+                .onClick(async () => {
+                  await saveImageDataurl(this.context, item)
+                })
             }
           }
         }
@@ -79,7 +86,7 @@ export default struct Answerimage {
             this.questionNames.push(imageItem.questionName)
           }
           if (!imageItem.answerImage) {
-            const dataurl = await getRawFileImageDataurl(this.context, 'noimage.png')
+            const dataurl = getRawFileImageDataurl(this.context, 'noimage.png')
             this.resultImage.push(dataurl)
           }
           if (imageItem.answerImage) {

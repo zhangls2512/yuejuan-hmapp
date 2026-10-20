@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit'
 import { LengthMetrics, LoadingDialog, promptAction } from '@kit.ArkUI'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
-import { readUriDataurl } from '../common/File'
+import { readUriImageDataurl } from '../common/File'
 import { yjRequest, yjRequestStream } from '../common/Request'
 
 interface Question {
@@ -161,7 +161,8 @@ export default struct Answeronlineexam {
                         isOriginalSupported: false,
                         isDestroyedWithNavigation: true
                       })
-                      this.answer.subjectiveQuestionGroup[index].answer = await readUriDataurl(pickerres.photoUris[0])
+                      this.answer.subjectiveQuestionGroup[index].answer =
+                        await readUriImageDataurl(pickerres.photoUris[0])
                       const temp = this.answer
                       this.answer = undefined
                       this.answer = temp

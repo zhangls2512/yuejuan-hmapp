@@ -6,6 +6,7 @@ import { yjRequest } from '../common/Request'
 import { getDateStringFromTimeStamp } from '../common/Stringformat'
 import Answerimage from './Answerimage'
 import Knowledgepoint from './Knowledgepoint'
+import Multiplesubjectscorelist from './Multiplesubjectscorelist'
 import Scorelist from './Scorelist'
 import Studentquestion from './Studentquestion'
 import Teacherquestion from './Teacherquestion'
@@ -65,6 +66,7 @@ interface TeacherScorereportItem {
 
 export interface TeacherStudentItem {
   account: string,
+  name: string,
   totalScoreWithExtra: number,
   totalScoreWithoutExtra: number,
   extraTotalScore: number,
@@ -72,7 +74,8 @@ export interface TeacherStudentItem {
   level?: string,
   jointRank: number,
   schoolRank?: number,
-  classRank?: number
+  classRank?: number,
+  subject: TeacherStudentItem[]
 }
 
 export interface TeacherQuestionItem {
@@ -104,6 +107,7 @@ export default struct Scorereport {
   @Local isShowAnswerimageSheet: boolean = false
   @Local isShowKnowledgepointSheet: boolean = false
   @Local isShowScorelistSheet: boolean = false
+  @Local isShowMultiplesubjectscorelistSheet: boolean = false
   @Local preferType: SheetType = SheetType.CENTER
   @Local studentScorereportArray: StudentScorereportItem[] = []
   @Local teacherScorereportArray: TeacherScorereportItem[] = []
@@ -187,6 +191,14 @@ export default struct Scorereport {
   @Builder
   ScorelistSheetBuilder() {
     Scorelist({
+      scorereportId: this.scorereportId,
+      student: this.student
+    })
+  }
+
+  @Builder
+  MultiplesubjectscorelistSheetBuilder() {
+    Multiplesubjectscorelist({
       scorereportId: this.scorereportId,
       student: this.student
     })
@@ -513,6 +525,24 @@ export default struct Scorereport {
                       })
                       .width('100%')
                     }
+                    if (item.subject === '多学科') {
+                      Row() {
+                        Text('成绩单')
+                          .fontColor($r('sys.color.font_emphasize'))
+                          .fontWeight(FontWeight.Medium)
+                          .textAlign(TextAlign.Center)
+                          .onClick(() => {
+                            this.scorereportId = item.id
+                            this.student = item.student
+                            this.isShowMultiplesubjectscorelistSheet = true
+                          })
+                      }
+                      .justifyContent(FlexAlign.Center)
+                      .margin({
+                        top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+                      })
+                      .width('100%')
+                    }
                   }
                   .alignItems(HorizontalAlign.Start)
                   .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
@@ -561,6 +591,12 @@ export default struct Scorereport {
                   this.lastCount = scorereportArray.length
                   this.teacherScorereportArray = this.teacherScorereportArray.concat(scorereportArray)
                 }
+              }
+            })
+            .bindSheet(this.isShowMultiplesubjectscorelistSheet!!, this.MultiplesubjectscorelistSheetBuilder(), {
+              preferType: this.preferType,
+              title: {
+                title: '成绩单'
               }
             })
           }
