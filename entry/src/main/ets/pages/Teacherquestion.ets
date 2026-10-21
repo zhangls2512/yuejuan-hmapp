@@ -118,7 +118,7 @@ export default struct Teacherquestion {
                 right: 12
               })
             Row() {
-              Text('原始区分度')
+              Text('区分度')
                 .fontWeight(FontWeight.Medium)
                 .margin({
                   right: $r('sys.float.ohos_id_elements_margin_horizontal_m')

@@ -471,7 +471,7 @@ export default struct Scorereport {
                     })
 
                     Text() {
-                      Span('原始区分度：')
+                      Span('区分度：')
                         .fontWeight(FontWeight.Medium)
                       Span(String(item.discrimination))
                     }
