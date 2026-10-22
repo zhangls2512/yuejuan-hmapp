@@ -131,6 +131,7 @@ export default struct Marktask {
                   }
                   .enableAutoSpacing(true)
                   .margin({
+                    bottom: this.selectedIndex === 1 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m'),
                     top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                   })
 

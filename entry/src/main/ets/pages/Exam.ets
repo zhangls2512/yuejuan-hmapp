@@ -128,6 +128,7 @@ export default struct Exam {
                       })
                   }
                   .margin({
+                    bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
                     top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                   })
 
@@ -327,6 +328,7 @@ export default struct Exam {
                   if (item.subject.length > 0) {
                     Divider()
                       .margin({
+                        bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
                         top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                       })
                   }
