@@ -161,11 +161,13 @@ export default struct Answeronlineexam {
                         isOriginalSupported: false,
                         isDestroyedWithNavigation: true
                       })
-                      this.answer.subjectiveQuestionGroup[index].answer =
-                        await readUriImageDataurl(pickerres.photoUris[0])
-                      const temp = this.answer
-                      this.answer = undefined
-                      this.answer = temp
+                      if (pickerres.photoUris.length > 0) {
+                        this.answer.subjectiveQuestionGroup[index].answer =
+                          await readUriImageDataurl(pickerres.photoUris[0])
+                        const temp = this.answer
+                        this.answer = undefined
+                        this.answer = temp
+                      }
                     } catch {
                     }
                   }

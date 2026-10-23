@@ -195,6 +195,7 @@ export default struct Me {
                     right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
                   })
                 Text(this.info.schoolName)
+                  .enableAutoSpacing(true)
                   .fontColor($r('sys.color.font_secondary'))
                   .fontSize($r('sys.float.ohos_id_text_size_body2'))
               }

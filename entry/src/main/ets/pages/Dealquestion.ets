@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit'
-import { LengthMetrics, LoadingDialog, uiMaterial, window } from '@kit.ArkUI'
+import { LengthMetrics, LoadingDialog, promptAction, uiMaterial, window } from '@kit.ArkUI'
 import { deviceInfo } from '@kit.BasicServicesKit'
 import { hdsEffect } from '@kit.UIDesignKit'
 import { getTransparentImageDataurl, saveImageDataurl } from '../common/File'
@@ -420,6 +420,9 @@ export default struct Dealquestion {
                         })
                         this.dialogControllerProgress.close()
                         if (res !== 'fail') {
+                          await promptAction.openToast({
+                            message: '提交成功'
+                          })
                           this.clear()
                         }
                       }
