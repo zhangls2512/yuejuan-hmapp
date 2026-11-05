@@ -33,6 +33,10 @@ export default struct Questionandanswer {
               .margin({
                 right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
               })
+            if (!this.questionAnswer.question) {
+              Image($r('app.media.noimage'))
+                .layoutWeight(1)
+            }
             if (this.questionAnswer.question) {
               Image(this.questionAnswer.question)
                 .layoutWeight(1)
@@ -52,6 +56,10 @@ export default struct Questionandanswer {
               .margin({
                 right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
               })
+            if (!this.questionAnswer.answer) {
+              Image($r('app.media.noimage'))
+                .layoutWeight(1)
+            }
             if (this.questionAnswer.answer) {
               Image(this.questionAnswer.answer)
                 .layoutWeight(1)

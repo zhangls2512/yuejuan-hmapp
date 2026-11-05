@@ -11,6 +11,7 @@ import Studentquestion from './Studentquestion'
 export default struct Scorelist {
   @Param scorereportId: string = ''
   @Param student: TeacherStudentItem[] = []
+  @Param name: string = ''
   @Local isShowAnswerimageSheet: boolean = false
   @Local isShowStudentquestionSheet: boolean = false
   @Local isShowKnowledgepointSheet: boolean = false
@@ -30,7 +31,8 @@ export default struct Scorelist {
   AnswerimageSheetBuilder() {
     Answerimage({
       scorereportId: this.scorereportId,
-      studentAccount: this.studentAccount
+      studentAccount: this.studentAccount,
+      name: this.name
     })
   }
 

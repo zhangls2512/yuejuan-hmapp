@@ -1,10 +1,11 @@
 import { uniformTypeDescriptor } from '@kit.ArkData'
 import { util } from '@kit.ArkTS'
 import { promptAction } from '@kit.ArkUI'
-import { fileIo, fileUri } from '@kit.CoreFileKit'
+import { fileIo, fileUri, picker } from '@kit.CoreFileKit'
 import { fileManagerService } from '@kit.FileManagerServiceKit'
 import { image } from '@kit.ImageKit'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
+import { pdfService } from '@kit.PDFKit'
 
 export async function read(path: string) {
   try {
@@ -175,6 +176,59 @@ export async function saveImageDataurl(context: Context, dataurl: string) {
     })
   }
   await fileIo.unlink(path)
+}
+
+export async function savePdf(context: Context, images: string[], name: string) {
+  if (!fileIo.accessSync(context.tempDir + '/pdf/')) {
+    await fileIo.mkdir(context.tempDir + '/pdf/')
+  }
+  if (!fileIo.accessSync(context.tempDir + '/image/')) {
+    await fileIo.mkdir(context.tempDir + '/image/')
+  }
+  const pdfDocument = new pdfService.PdfDocument()
+  for (let i = 0; i < images.length; i++) {
+    const image = images[i]
+    if (image) {
+      const houzhui = image.split(';')[0].split('/')[1]
+      const path = context.tempDir + '/image/' + Date.now() + '.' + houzhui
+      const base64 = image.split(',')[1]
+      const decoded = new util.Base64Helper().decodeSync(base64)
+      const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC)
+      await fileIo.write(file.fd, decoded.buffer)
+      fileIo.closeSync(file)
+      const size = await getDataurlImageSize(image)
+      const pageCount = pdfDocument.getPageCount()
+      if (pageCount !== 0) {
+        pdfDocument.insertBlankPage(pageCount, size.width, size.height)
+      }
+      if (pageCount === 0) {
+        pdfDocument.createDocument(size.width, size.height)
+      }
+      const page = pdfDocument.getPage(pageCount)
+      page.addImageObject(path, 0, 0, size.width, size.height)
+      await fileIo.unlink(path)
+    }
+  }
+  const path = context.tempDir + '/pdf/' + Date.now() + '.pdf'
+  pdfDocument.saveDocument(path)
+  const uri = fileUri.getUriFromPath(path)
+  const documentSaveOptions = new picker.DocumentSaveOptions()
+  documentSaveOptions.newFileNames = [name]
+  documentSaveOptions.fileSuffixChoices = ['.pdf']
+  const documentViewPicker = new picker.DocumentViewPicker(context)
+  const uris = await documentViewPicker.save(documentSaveOptions)
+  if (uris.length === 1) {
+    const srcFile = fileIo.openSync(uri)
+    const destFile = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY)
+    await fileIo.copyFile(srcFile.fd, destFile.fd)
+    fileIo.closeSync(srcFile)
+    fileIo.closeSync(destFile)
+    await promptAction.openToast({
+      message: '导出成功'
+    })
+  }
+  await fileIo.unlink(path)
+  pdfDocument.releaseDocument()
 }
 
 export function getFileSize(path: string) {

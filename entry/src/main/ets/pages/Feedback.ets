@@ -110,7 +110,7 @@ struct Feedback {
                 dialogControllerProgress.open()
                 const res = await developerRequest(this.context, '/product/sendFeedbackEmail', {
                   product: 'yuejuan',
-                  version: '1.0.0.0',
+                  version: '1.0.0.1',
                   content: this.content,
                   contactType: this.contactType,
                   contactValue: this.contactValue

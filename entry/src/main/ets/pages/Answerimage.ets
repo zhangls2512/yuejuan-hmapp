@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit'
 import { LoadingDialog } from '@kit.ArkUI'
-import { getRawFileImageDataurl, saveImageDataurl } from '../common/File'
+import { getRawFileImageDataurl, saveImageDataurl, savePdf } from '../common/File'
 import { yjRequestStream } from '../common/Request'
 
 interface AnswerImage {
@@ -26,6 +26,7 @@ interface TraceItem {
 export default struct Answerimage {
   @Param scorereportId: string = ''
   @Param studentAccount: string = ''
+  @Param name: string = ''
   @Local resultImage: string[] = []
   @Local questionNames: string[] = []
   context = this.getUIContext().getHostContext() as common.UIAbilityContext
@@ -37,6 +38,24 @@ export default struct Answerimage {
 
   build() {
     List() {
+      if (this.resultImage.length === 0) {
+        ListItem() {
+          Image($r('app.media.noimage'))
+            .layoutWeight(1)
+        }
+      }
+      if (this.resultImage.length > 0) {
+        ListItem() {
+          Button('导出')
+            .width('100%')
+            .onClick(async () => {
+              await savePdf(this.context, this.resultImage, this.name)
+            })
+        }
+        .margin({
+          bottom: $r('sys.float.ohos_id_elements_margin_vertical_m')
+        })
+      }
       ForEach(this.resultImage, (item: string, index) => {
         ListItem() {
           Row() {
@@ -62,7 +81,7 @@ export default struct Answerimage {
           }
         }
         .margin({
-          top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
+          top: $r('sys.float.ohos_id_elements_margin_vertical_m')
         })
       })
     }

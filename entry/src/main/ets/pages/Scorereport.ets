@@ -128,6 +128,7 @@ export default struct Scorereport {
   knowledgepointTitle = ''
   student: TeacherStudentItem[] = []
   studentAccount = ''
+  name = ''
   lastCount = -1
   dialogControllerProgress = new CustomDialogController({
     builder: LoadingDialog({
@@ -177,7 +178,8 @@ export default struct Scorereport {
   AnswerimageSheetBuilder() {
     Answerimage({
       scorereportId: this.scorereportId,
-      studentAccount: this.studentAccount
+      studentAccount: this.studentAccount,
+      name: this.name
     })
   }
 
@@ -192,7 +194,8 @@ export default struct Scorereport {
   ScorelistSheetBuilder() {
     Scorelist({
       scorereportId: this.scorereportId,
-      student: this.student
+      student: this.student,
+      name: this.name
     })
   }
 
@@ -361,38 +364,40 @@ export default struct Scorereport {
               top: $r('sys.float.ohos_id_elements_margin_vertical_m')
             })
           }
-          Row() {
-            Text('科目')
-              .fontWeight(FontWeight.Medium)
-              .margin({
-                right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-              })
-            TextInput({
-              placeholder: '请输入科目',
-              text: this.subject!!
-            })
-              .enableAutoSpacing(true)
-              .layoutWeight(1)
-          }
-          .margin({
-            top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-          })
-
-          Button('搜索')
+        }
+        Row() {
+          Text('科目')
+            .fontWeight(FontWeight.Medium)
             .margin({
-              bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
-              top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
             })
-            .width('100%')
-            .onClick(async () => {
-              if (!this.subject) {
-                await promptAction.openToast({
-                  message: '请输入科目'
-                })
-                return
-              }
-              this.loading = true
-            })
+          TextInput({
+            placeholder: '请输入科目',
+            text: this.subject!!
+          })
+            .enableAutoSpacing(true)
+            .layoutWeight(1)
+        }
+        .margin({
+          top: this.type === 'teacher' ? $r('sys.float.ohos_id_elements_margin_vertical_m') : 0
+        })
+
+        Button('搜索')
+          .margin({
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
+            top: $r('sys.float.ohos_id_elements_margin_vertical_l')
+          })
+          .width('100%')
+          .onClick(async () => {
+            if (!this.subject) {
+              await promptAction.openToast({
+                message: '请输入科目'
+              })
+              return
+            }
+            this.loading = true
+          })
+        if (this.type === 'teacher') {
           Refresh({
             refreshing: $$this.loading
           }) {
@@ -517,6 +522,7 @@ export default struct Scorereport {
                           .onClick(() => {
                             this.scorereportId = item.id
                             this.student = item.student
+                            this.name = item.examName + '（' + item.subject + '）原卷'
                             this.isShowScorelistSheet = true
                           })
                       }
@@ -573,7 +579,7 @@ export default struct Scorereport {
             }
             .height('100%')
             .onReachEnd(async () => {
-              if (!this.subject) {
+              if (this.type === 'teacher' && !this.subject) {
                 return
               }
               if (this.teacherScorereportArray.length > 0 && this.lastCount === 10) {
@@ -645,7 +651,7 @@ export default struct Scorereport {
                 })
                 .width('100%')
               }
-              ForEach(this.studentScorereportArray, (item: StudentScorereportItem, index) => {
+              ForEach(this.studentScorereportArray, (item: StudentScorereportItem) => {
                 ListItem() {
                   Column() {
                     Text(item.name)
@@ -748,6 +754,7 @@ export default struct Scorereport {
                           .width('30%')
                           .onClick(() => {
                             this.scorereportId = item.id
+                            this.name = item.examName + '（' + item.subject + '）原卷'
                             this.isShowAnswerimageSheet = true
                           })
                         Text('|')
@@ -872,7 +879,7 @@ export default struct Scorereport {
                   .width('100%')
                 }
                 .margin({
-                  top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
                 })
               })
               if (this.endLoading) {
@@ -895,6 +902,7 @@ export default struct Scorereport {
               if (this.studentScorereportArray.length > 0 && this.lastCount === 10) {
                 this.endLoading = true
                 const res = await yjRequest(this.context, '/getScorereportList', {
+                  subject: this.subject,
                   skip: this.studentScorereportArray.length,
                   limit: 10
                 })
@@ -910,10 +918,12 @@ export default struct Scorereport {
           .keyboardShortcut('R', [ModifierKey.CTRL], () => {
             this.loading = true
           })
+          .layoutWeight(1)
           .onRefreshing(async () => {
             this.studentScorereportArray = []
             this.lastCount = -1
             const res = await yjRequest(this.context, '/getScorereportList', {
+              subject: this.subject,
               skip: 0,
               limit: 10
             })
