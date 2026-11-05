@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit'
-import { LoadingDialog } from '@kit.ArkUI'
-import { getRawFileImageDataurl, saveImageDataurl, savePdf } from '../common/File'
+import { LoadingDialog, promptAction } from '@kit.ArkUI'
+import { fileIo, fileUri, picker } from '@kit.CoreFileKit'
+import { generatePdf, getRawFileImageDataurl, saveImageDataurl } from '../common/File'
 import { yjRequestStream } from '../common/Request'
 
 interface AnswerImage {
@@ -49,7 +50,31 @@ export default struct Answerimage {
           Button('导出')
             .width('100%')
             .onClick(async () => {
-              await savePdf(this.context, this.resultImage, this.name)
+              const dialogControllerProgress = new CustomDialogController({
+                builder: LoadingDialog({
+                  content: '加载中...'
+                })
+              })
+              dialogControllerProgress.open()
+              const path = await generatePdf(this.context, this.resultImage)
+              dialogControllerProgress.close()
+              const uri = fileUri.getUriFromPath(path)
+              const documentSaveOptions = new picker.DocumentSaveOptions()
+              documentSaveOptions.newFileNames = [this.name]
+              documentSaveOptions.fileSuffixChoices = ['.pdf']
+              const documentViewPicker = new picker.DocumentViewPicker(this.context)
+              const uris = await documentViewPicker.save(documentSaveOptions)
+              if (uris.length === 1) {
+                const srcFile = fileIo.openSync(uri)
+                const destFile = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY)
+                await fileIo.copyFile(srcFile.fd, destFile.fd)
+                fileIo.closeSync(srcFile)
+                fileIo.closeSync(destFile)
+                await promptAction.openToast({
+                  message: '导出成功'
+                })
+              }
+              await fileIo.unlink(path)
             })
         }
         .margin({

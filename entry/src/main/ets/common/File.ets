@@ -1,7 +1,7 @@
 import { uniformTypeDescriptor } from '@kit.ArkData'
 import { util } from '@kit.ArkTS'
 import { promptAction } from '@kit.ArkUI'
-import { fileIo, fileUri, picker } from '@kit.CoreFileKit'
+import { fileIo, fileUri } from '@kit.CoreFileKit'
 import { fileManagerService } from '@kit.FileManagerServiceKit'
 import { image } from '@kit.ImageKit'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
@@ -178,7 +178,7 @@ export async function saveImageDataurl(context: Context, dataurl: string) {
   await fileIo.unlink(path)
 }
 
-export async function savePdf(context: Context, images: string[], name: string) {
+export async function generatePdf(context: Context, images: string[]) {
   if (!fileIo.accessSync(context.tempDir + '/pdf/')) {
     await fileIo.mkdir(context.tempDir + '/pdf/')
   }
@@ -211,24 +211,8 @@ export async function savePdf(context: Context, images: string[], name: string) 
   }
   const path = context.tempDir + '/pdf/' + Date.now() + '.pdf'
   pdfDocument.saveDocument(path)
-  const uri = fileUri.getUriFromPath(path)
-  const documentSaveOptions = new picker.DocumentSaveOptions()
-  documentSaveOptions.newFileNames = [name]
-  documentSaveOptions.fileSuffixChoices = ['.pdf']
-  const documentViewPicker = new picker.DocumentViewPicker(context)
-  const uris = await documentViewPicker.save(documentSaveOptions)
-  if (uris.length === 1) {
-    const srcFile = fileIo.openSync(uri)
-    const destFile = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY)
-    await fileIo.copyFile(srcFile.fd, destFile.fd)
-    fileIo.closeSync(srcFile)
-    fileIo.closeSync(destFile)
-    await promptAction.openToast({
-      message: '导出成功'
-    })
-  }
-  await fileIo.unlink(path)
   pdfDocument.releaseDocument()
+  return path
 }
 
 export function getFileSize(path: string) {
