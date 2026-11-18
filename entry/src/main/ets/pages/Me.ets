@@ -1,7 +1,9 @@
 import { common } from '@kit.AbilityKit'
-import { AccountInfo, getAccountInfo, removeAccount } from '../common/Account'
+import { LoadingDialog } from '@kit.ArkUI'
+import { AccountInfo, getAccountInfo, removeAccount, setAccountInfo } from '../common/Account'
 import copy from '../common/Pasteboard'
 import { getPreferType } from '../common/Prefertype'
+import { yjRequest } from '../common/Request'
 import Login from './Login'
 import Setting from './Setting'
 import Updatepassword from './Updatepassword'
@@ -15,10 +17,28 @@ export default struct Me {
   @Local info: AccountInfo | undefined = undefined
   UIContext = this.getUIContext()
   context = this.UIContext.getHostContext() as common.UIAbilityContext
+  dialogControllerProgress = new CustomDialogController({
+    builder: LoadingDialog({
+      content: '请求中...'
+    })
+  })
 
   async get() {
-    const accountInfo = await getAccountInfo()
-    this.info = accountInfo
+    this.info = undefined
+    const info = await getAccountInfo()
+    if (info.account) {
+      this.dialogControllerProgress.open()
+      const res = await yjRequest(this.context, '/getAccountInfo')
+      this.dialogControllerProgress.close()
+      if (res !== 'fail') {
+        const info = JSON.parse(res).data as AccountInfo
+        await setAccountInfo(info)
+        this.info = info
+      }
+      if (res === 'fail') {
+        this.info = info
+      }
+    }
   }
 
   getType() {

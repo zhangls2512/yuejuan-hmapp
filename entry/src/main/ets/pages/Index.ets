@@ -473,6 +473,9 @@ struct Index {
           this.index = index
         })
         .onAnimationStart((index, targetIndex) => {
+          if (targetIndex === 0) {
+            this.context.eventHub.emit('refreshMe')
+          }
           if (targetIndex === 1) {
             if (this.type === '学校管理员' || this.type === '联考管理员') {
               this.context.eventHub.emit('refreshAccount')
@@ -580,6 +583,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 0) {
+                  this.context.eventHub.emit('refreshMe')
+                }
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
                 }
@@ -650,6 +656,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 0) {
+                  this.context.eventHub.emit('refreshMe')
+                }
                 if (index === 1) {
                   this.context.eventHub.emit('refreshAccount')
                 }
@@ -713,6 +722,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 0) {
+                  this.context.eventHub.emit('refreshMe')
+                }
                 if (index === 1) {
                   this.context.eventHub.emit('refreshExam')
                 }
@@ -772,6 +784,9 @@ struct Index {
               selectedIndex: 0,
               $selectedIndex: (index) => {
                 this.index = index
+                if (index === 0) {
+                  this.context.eventHub.emit('refreshMe')
+                }
                 if (index === 1) {
                   this.context.eventHub.emit('refreshScorereport')
                 }
