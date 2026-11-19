@@ -448,16 +448,20 @@ export default struct Dealquestion {
     .onAppear(async () => {
       const lastWindow = await window.getLastWindow(this.context)
       lastWindow.setWindowDecorVisible(false)
+      if (deviceInfo.deviceType !== '2in1') {
+        await lastWindow.setSpecificSystemBarEnabled('status', false, true)
+        await lastWindow.setPreferredOrientation(window.Orientation.LANDSCAPE)
+      }
       if (deviceInfo.deviceType === '2in1') {
         lastWindow.setWindowTitleButtonVisible(false, false, false)
       }
-      await lastWindow.setSpecificSystemBarEnabled('status', false, true)
-      await lastWindow.setPreferredOrientation(window.Orientation.LANDSCAPE)
     })
     .onDisAppear(async () => {
       const lastWindow = await window.getLastWindow(this.context)
-      await lastWindow.setPreferredOrientation(window.Orientation.PORTRAIT)
-      await lastWindow.setSpecificSystemBarEnabled('status', true, true)
+      if (deviceInfo.deviceType !== '2in1') {
+        await lastWindow.setPreferredOrientation(window.Orientation.PORTRAIT)
+        await lastWindow.setSpecificSystemBarEnabled('status', true, true)
+      }
       if (deviceInfo.deviceType === '2in1') {
         lastWindow.setWindowTitleButtonVisible(true, true, true)
       }

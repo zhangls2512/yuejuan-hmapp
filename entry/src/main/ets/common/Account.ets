@@ -13,17 +13,32 @@ export interface AccountInfo {
 let globalAuthorization: string | undefined = undefined
 let globalAccountInfo: AccountInfo | undefined = undefined
 
-export async function setAccount(authorization: string, info: string) {
+export async function setAccount(authorization: string, info: AccountInfo) {
   const appAccountManager = appAccount.createAppAccountManager()
   try {
     await appAccountManager.createAccount('default', {
       customData: {
-        info: info
+        info: JSON.stringify(info)
       }
     })
     await appAccountManager.setCredential('default', 'authorization', authorization)
     globalAuthorization = authorization
-    globalAccountInfo = JSON.parse(info)
+    globalAccountInfo = info
+  } catch (err) {
+    await promptAction.openToast({
+      message: '发生错误，错误码：' + err.code + (err.message ? '，错误信息：' + err.message : '')
+    })
+  }
+}
+
+export async function setAccountInfo(info: AccountInfo) {
+  if (globalAccountInfo) {
+    info.path = globalAccountInfo.path
+  }
+  const appAccountManager = appAccount.createAppAccountManager()
+  try {
+    await appAccountManager.setCustomData('default', 'info', JSON.stringify(info))
+    globalAccountInfo = info
   } catch (err) {
     await promptAction.openToast({
       message: '发生错误，错误码：' + err.code + (err.message ? '，错误信息：' + err.message : '')
