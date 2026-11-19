@@ -389,7 +389,7 @@ export default struct Scorereport {
           })
           .width('100%')
           .onClick(async () => {
-            if (!this.subject) {
+            if (this.type === 'teacher' && !this.subject) {
               await promptAction.openToast({
                 message: '请输入科目'
               })

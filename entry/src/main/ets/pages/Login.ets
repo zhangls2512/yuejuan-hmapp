@@ -121,7 +121,7 @@ export default struct Login {
               if (res !== 'fail') {
                 const info = JSON.parse(res).data as AccountInfo
                 info.path = this.path
-                await setAccount(authorization, JSON.stringify(info))
+                await setAccount(authorization, info)
                 await promptAction.openToast({
                   message: '登录成功'
                 })
