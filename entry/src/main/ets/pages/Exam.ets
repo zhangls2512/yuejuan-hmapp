@@ -78,21 +78,19 @@ export default struct Exam {
           }
         })
           .margin({
-            bottom: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_l')
           })
-        if (this.examArray.length === 0 && !this.loading) {
-          Text('无数据')
-            .margin({
-              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-            })
-            .textAlign(TextAlign.Center)
-            .width('100%')
-        }
         Refresh({
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.examArray, (item: ExamItem) => {
+            if (this.examArray.length === 0 && !this.loading) {
+              ListItem() {
+                Text('无数据')
+              }
+              .width('100%')
+            }
+            ForEach(this.examArray, (item: ExamItem, index) => {
               ListItem() {
                 Column() {
                   Text(item.name)
@@ -454,7 +452,7 @@ export default struct Exam {
                 .width('100%')
               }
               .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {

@@ -51,7 +51,7 @@ export default struct Class {
         })
           .enableAutoSpacing(true)
           .margin({
-            bottom: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_l')
           })
           .searchButton('搜索')
           .onSubmit(async () => {
@@ -71,12 +71,9 @@ export default struct Class {
               ListItem() {
                 Text('无数据')
               }
-              .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-              })
               .width('100%')
             }
-            ForEach(this.classArray, (item: ClassItem) => {
+            ForEach(this.classArray, (item: ClassItem, index) => {
               ListItem() {
                 Column() {
                   Row() {
@@ -231,7 +228,7 @@ export default struct Class {
                 .padding($r('sys.float.ohos_id_corner_radius_mark'))
               }
               .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
