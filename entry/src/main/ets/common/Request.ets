@@ -11,9 +11,7 @@ interface DeveloperErrorResponse {
   errFix: string
 }
 
-export const yjGlobalSession = rcp.createSession()
-
-export const defaultGlobalSession = rcp.createSession({
+export const globalSession = rcp.createSession({
   requestConfiguration: {
     security: {
       tlsRange: {
@@ -27,10 +25,9 @@ export async function yjRequest(context: Context, path: string, body?: rcp.Reque
   authorization?: string) {
   const accountInfo = await getAccountInfo()
   try {
-    const response =
-      await yjGlobalSession.fetch(new rcp.Request((url ? url : accountInfo.path) + '/api' + path, 'POST', {
-        Authorization: authorization ? authorization : await getAccountAuthorization()
-      }, body))
+    const response = await globalSession.fetch(new rcp.Request((url ? url : accountInfo.path) + '/api' + path, 'POST', {
+      Authorization: authorization ? authorization : await getAccountAuthorization()
+    }, body))
     if (response.statusCode >= 200 && response.statusCode < 300) {
       const res = response.toJSON() as DeveloperErrorResponse
       if (res.errCode === 0) {
@@ -129,7 +126,7 @@ export async function developerRequest(context: Context, path: string, body: rcp
     return 'fail'
   }
   try {
-    const response = await defaultGlobalSession.post('https://api.zhangls2512.cn' + path, body)
+    const response = await globalSession.post('https://api.zhangls2512.cn' + path, body)
     if (response.statusCode >= 200 && response.statusCode < 300) {
       const res = response.toJSON() as DeveloperErrorResponse
       if (res.errCode === 0) {

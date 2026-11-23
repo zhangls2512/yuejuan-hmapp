@@ -1,6 +1,6 @@
 import { LengthMetrics, LoadingDialog, promptAction } from '@kit.ArkUI'
 import { hdsMaterial, HdsNavDestination, HdsNavDestinationTitleMode, ScrollEffectType } from '@kit.UIDesignKit'
-import { defaultGlobalSession } from '../common/Request'
+import { globalSession } from '../common/Request'
 
 interface Response {
   errCode: number,
@@ -43,7 +43,7 @@ struct Networktest {
                 dialogControllerProgress.open()
                 try {
                   const startTime = Date.now()
-                  const response = await defaultGlobalSession.get('https://api.zhangls2512.cn/test')
+                  const response = await globalSession.get('https://api.zhangls2512.cn/test')
                   dialogControllerProgress.close()
                   if (response.statusCode >= 200 && response.statusCode < 300) {
                     const res = response.toJSON() as Response
