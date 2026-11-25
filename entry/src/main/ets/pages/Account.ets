@@ -115,6 +115,11 @@ export default struct Account {
           placeholder: '请输入账号',
           value: this.searchAccount!!
         })
+          .enableAutoSpacing(true)
+          .margin({
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_l'),
+            top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+          })
           .searchButton('搜索')
           .onSubmit(async () => {
             if (this.searchAccount && this.searchAccount.length !== 36) {
@@ -125,19 +130,17 @@ export default struct Account {
             }
             this.loading = true
           })
-        if (this.accountArray.length === 0 && !this.loading) {
-          Text('无数据')
-            .margin({
-              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-            })
-            .textAlign(TextAlign.Center)
-            .width('100%')
-        }
         Refresh({
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.accountArray, (item: Item) => {
+            if (this.accountArray.length === 0 && !this.loading) {
+              ListItem() {
+                Text('无数据')
+              }
+              .width('100%')
+            }
+            ForEach(this.accountArray, (item: Item, index) => {
               ListItem() {
                 Column() {
                   Row() {
@@ -337,7 +340,7 @@ export default struct Account {
                 .padding($r('sys.float.ohos_id_corner_radius_mark'))
               }
               .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
@@ -427,6 +430,10 @@ export default struct Account {
       preferType: this.preferType,
       title: {
         title: '修改姓名'
+      },
+      onDisappear: () => {
+        this.account = ''
+        this.name = ''
       }
     })
   }

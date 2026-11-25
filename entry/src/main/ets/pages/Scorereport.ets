@@ -281,6 +281,10 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '小题分析'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.teacherQuestion = []
             }
           })
 
@@ -384,7 +388,7 @@ export default struct Scorereport {
 
         Button('搜索')
           .margin({
-            bottom: $r('sys.float.ohos_id_elements_margin_vertical_m'),
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_l'),
             top: $r('sys.float.ohos_id_elements_margin_vertical_l')
           })
           .width('100%')
@@ -406,12 +410,9 @@ export default struct Scorereport {
                 ListItem() {
                   Text('无数据')
                 }
-                .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                })
                 .width('100%')
               }
-              ForEach(this.teacherScorereportArray, (item: TeacherScorereportItem) => {
+              ForEach(this.teacherScorereportArray, (item: TeacherScorereportItem, index) => {
                 ListItem() {
                   Column() {
                     Text(item.name)
@@ -559,7 +560,7 @@ export default struct Scorereport {
                   .width('100%')
                 }
                 .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
                 })
               })
               if (this.endLoading) {
@@ -579,11 +580,15 @@ export default struct Scorereport {
             }
             .height('100%')
             .onReachEnd(async () => {
-              if (this.type === 'teacher' && !this.subject) {
-                return
-              }
               if (this.teacherScorereportArray.length > 0 && this.lastCount === 10) {
                 this.endLoading = true
+                if (!this.subject) {
+                  await promptAction.openToast({
+                    message: '请输入科目'
+                  })
+                  this.endLoading = false
+                  return
+                }
                 const res = await yjRequest(this.context, '/getScorereportList', {
                   type: this.reportType,
                   id: this.reportType === 'school' ? this.schoolId : this.reportType === 'class' ? this.classId : '',
@@ -603,6 +608,10 @@ export default struct Scorereport {
               preferType: this.preferType,
               title: {
                 title: '成绩单'
+              },
+              onDisappear: () => {
+                this.scorereportId = ''
+                this.student = []
               }
             })
           }
@@ -612,6 +621,9 @@ export default struct Scorereport {
           .layoutWeight(1)
           .onRefreshing(async () => {
             if (!this.subject) {
+              await promptAction.openToast({
+                message: '请输入科目'
+              })
               this.loading = false
               return
             }
@@ -634,6 +646,11 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '成绩单'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.student = []
+              this.name = ''
             }
           })
         }
@@ -646,12 +663,9 @@ export default struct Scorereport {
                 ListItem() {
                   Text('无数据')
                 }
-                .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-                })
                 .width('100%')
               }
-              ForEach(this.studentScorereportArray, (item: StudentScorereportItem) => {
+              ForEach(this.studentScorereportArray, (item: StudentScorereportItem, index) => {
                 ListItem() {
                   Column() {
                     Text(item.name)
@@ -879,7 +893,7 @@ export default struct Scorereport {
                   .width('100%')
                 }
                 .margin({
-                  top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
                 })
               })
               if (this.endLoading) {
@@ -939,6 +953,11 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '原卷'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.studentAccount = ''
+              this.name = ''
             }
           })
       }
@@ -947,6 +966,9 @@ export default struct Scorereport {
         preferType: this.preferType,
         title: {
           title: '小题作答情况'
+        },
+        onDisappear: () => {
+          this.scorereportId = ''
         }
       })
     }
@@ -975,6 +997,10 @@ export default struct Scorereport {
       preferType: this.preferType,
       title: {
         title: this.knowledgepointTitle
+      },
+      onDisappear: () => {
+        this.knowledgepoint = []
+        this.knowledgepointTitle = ''
       }
     })
   }

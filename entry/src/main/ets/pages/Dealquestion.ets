@@ -91,20 +91,21 @@ export default struct Dealquestion {
             .textAlign(TextAlign.Center)
             .width('30%')
         }
+        .margin({
+          bottom: $r('sys.float.ohos_id_elements_margin_vertical_l')
+        })
 
-        if (this.questionMarklogList.length === 0 && !this.loading) {
-          Text('无数据')
-            .margin({
-              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-            })
-            .textAlign(TextAlign.Center)
-            .width('100%')
-        }
         Refresh({
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.questionMarklogList, (item: QuestionMarklogItem) => {
+            if (this.questionMarklogList.length === 0 && !this.loading) {
+              ListItem() {
+                Text('无数据')
+              }
+              .width('100%')
+            }
+            ForEach(this.questionMarklogList, (item: QuestionMarklogItem, index) => {
               ListItem() {
                 Row() {
                   Text(item.questionName)
@@ -147,7 +148,7 @@ export default struct Dealquestion {
                 }
               }
               .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {

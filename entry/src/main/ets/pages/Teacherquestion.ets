@@ -180,6 +180,9 @@ export default struct Teacherquestion {
           preferType: this.preferType,
           title: {
             title: '题目'
+          },
+          onDisappear: () => {
+            this.questionName = ''
           }
         })
     }

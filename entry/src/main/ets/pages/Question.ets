@@ -409,6 +409,9 @@ export default struct Question {
       preferType: this.preferType,
       title: {
         title: '图片预览'
+      },
+      onDisappear: () => {
+        this.image = ''
       }
     })
   }
