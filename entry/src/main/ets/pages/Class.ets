@@ -314,6 +314,9 @@ export default struct Class {
       preferType: this.preferType,
       title: {
         title: '班级详情'
+      },
+      onDisappear: () => {
+        this.info = undefined
       }
     })
   }

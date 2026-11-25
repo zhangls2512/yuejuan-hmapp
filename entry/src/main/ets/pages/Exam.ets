@@ -533,6 +533,10 @@ export default struct Exam {
       preferType: this.preferType,
       title: {
         title: '阅卷进度'
+      },
+      onDisappear: () => {
+        this.examId = ''
+        this.subjectName = ''
       }
     })
   }

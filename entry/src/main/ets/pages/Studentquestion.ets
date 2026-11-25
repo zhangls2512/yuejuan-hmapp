@@ -233,6 +233,9 @@ export default struct Studentquestion {
           preferType: this.preferType,
           title: {
             title: '题目'
+          },
+          onDisappear: () => {
+            this.questionName = ''
           }
         })
     }
@@ -257,6 +260,9 @@ export default struct Studentquestion {
       preferType: this.preferType,
       title: {
         title: '作答'
+      },
+      onDisappear: () => {
+        this.questionName = ''
       }
     })
   }

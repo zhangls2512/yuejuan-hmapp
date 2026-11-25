@@ -430,6 +430,10 @@ export default struct Account {
       preferType: this.preferType,
       title: {
         title: '修改姓名'
+      },
+      onDisappear: () => {
+        this.account = ''
+        this.name = ''
       }
     })
   }

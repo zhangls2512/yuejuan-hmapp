@@ -281,6 +281,10 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '小题分析'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.teacherQuestion = []
             }
           })
 
@@ -604,6 +608,10 @@ export default struct Scorereport {
               preferType: this.preferType,
               title: {
                 title: '成绩单'
+              },
+              onDisappear: () => {
+                this.scorereportId = ''
+                this.student = []
               }
             })
           }
@@ -638,6 +646,11 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '成绩单'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.student = []
+              this.name = ''
             }
           })
         }
@@ -940,6 +953,11 @@ export default struct Scorereport {
             preferType: this.preferType,
             title: {
               title: '原卷'
+            },
+            onDisappear: () => {
+              this.scorereportId = ''
+              this.studentAccount = ''
+              this.name = ''
             }
           })
       }
@@ -948,6 +966,9 @@ export default struct Scorereport {
         preferType: this.preferType,
         title: {
           title: '小题作答情况'
+        },
+        onDisappear: () => {
+          this.scorereportId = ''
         }
       })
     }
@@ -976,6 +997,10 @@ export default struct Scorereport {
       preferType: this.preferType,
       title: {
         title: this.knowledgepointTitle
+      },
+      onDisappear: () => {
+        this.knowledgepoint = []
+        this.knowledgepointTitle = ''
       }
     })
   }
