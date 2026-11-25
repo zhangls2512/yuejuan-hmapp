@@ -173,6 +173,20 @@ export default struct Answeronlineexam {
                   }
                 })
               if (this.answer && this.answer.subjectiveQuestionGroup[index].answer) {
+                Button('删除图片')
+                  .margin({
+                    top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                  })
+                  .role(ButtonRole.ERROR)
+                  .width('100%')
+                  .onClick(() => {
+                    if (this.answer) {
+                      const temp = this.answer
+                      temp.subjectiveQuestionGroup[index].answer = ''
+                      this.answer = undefined
+                      this.answer = temp
+                    }
+                  })
                 Image(this.answer.subjectiveQuestionGroup[index].answer)
                   .margin({
                     top: $r('sys.float.ohos_id_elements_margin_vertical_m')

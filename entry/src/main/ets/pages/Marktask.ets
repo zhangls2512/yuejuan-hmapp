@@ -211,21 +211,23 @@ export default struct Marktask {
                           })
                         Text('阅卷进度')
                           .fontColor($r('sys.color.font_emphasize'))
-                          .margin({
-                            right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                          })
                           .onClick(() => {
                             this.examId = item.examId
                             this.subjectName = item.subject.name
                             this.isShowMarkprogressSheet = true
                           })
-                        Text('处理问题卷')
-                          .fontColor($r('sys.color.font_emphasize'))
-                          .onClick(() => {
-                            this.examId = item.examId
-                            this.subjectName = item.subject.name
-                            this.isShowDealquestionSheet = true
-                          })
+                        if (item.subject.subjectiveQuestion.length > 0) {
+                          Text('处理问题卷')
+                            .fontColor($r('sys.color.font_emphasize'))
+                            .margin({
+                              left: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                            })
+                            .onClick(() => {
+                              this.examId = item.examId
+                              this.subjectName = item.subject.name
+                              this.isShowDealquestionSheet = true
+                            })
+                        }
                       }
                       .margin({
                         top: $r('sys.float.ohos_id_elements_margin_vertical_m')

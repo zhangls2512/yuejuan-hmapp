@@ -107,7 +107,7 @@ export default struct Questionandanswer {
       this.dialogControllerProgress.open()
       const res = await yjRequestStream(this.context, '/getQuestionAndAnswer', {
         id: this.scorereportId,
-        questionName: this.questionName
+        name: this.questionName
       })
       this.dialogControllerProgress.close()
       if (res !== 'fail') {

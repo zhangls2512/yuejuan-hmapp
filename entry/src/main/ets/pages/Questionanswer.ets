@@ -77,7 +77,7 @@ export default struct Questionanswer {
       const res = await yjRequestStream(this.context, '/getStudentQuestionAnswer', {
         id: this.scorereportId,
         studentAccount: this.studentAccount,
-        questionName: this.questionName
+        name: this.questionName
       })
       this.dialogControllerProgress.close()
       if (res !== 'fail') {
