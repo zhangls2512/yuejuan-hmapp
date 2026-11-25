@@ -389,6 +389,9 @@ export default struct Scorelist {
           preferType: this.preferType,
           title: {
             title: '原卷'
+          },
+          onDisappear: () => {
+            this.studentAccount = ''
           }
         })
       ListItem()
@@ -396,6 +399,9 @@ export default struct Scorelist {
           preferType: this.preferType,
           title: {
             title: '小题作答情况'
+          },
+          onDisappear: () => {
+            this.studentAccount = ''
           }
         })
     }
@@ -419,6 +425,10 @@ export default struct Scorelist {
       preferType: this.preferType,
       title: {
         title: '知识点掌握情况'
+      },
+      onDisappear: () => {
+        this.studentAccount = ''
+        this.knowledgepoint = []
       }
     })
   }

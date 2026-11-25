@@ -191,6 +191,10 @@ export default struct Onlineexam {
       title: {
         title: '作答'
       },
+      onDisappear: () => {
+        this.examId = ''
+        this.subjectName = ''
+      },
       onWillDismiss: async (DismissSheetAction) => {
         const promptAction = this.UIContext.getPromptAction()
         const data = await promptAction.showDialog({

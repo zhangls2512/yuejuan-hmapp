@@ -10,7 +10,8 @@ import Markprogress from './Markprogress'
 
 export interface ExamSubjectItem {
   name: string,
-  markStatus: string
+  markStatus: string,
+  subjectiveQuestion: object[]
 }
 
 interface ExamItem {
@@ -78,21 +79,19 @@ export default struct Exam {
           }
         })
           .margin({
-            bottom: $r('sys.float.ohos_id_elements_margin_vertical_m')
+            bottom: $r('sys.float.ohos_id_elements_margin_vertical_l')
           })
-        if (this.examArray.length === 0 && !this.loading) {
-          Text('无数据')
-            .margin({
-              top: $r('sys.float.ohos_id_elements_margin_vertical_m')
-            })
-            .textAlign(TextAlign.Center)
-            .width('100%')
-        }
         Refresh({
           refreshing: $$this.loading
         }) {
           List() {
-            ForEach(this.examArray, (item: ExamItem) => {
+            if (this.examArray.length === 0 && !this.loading) {
+              ListItem() {
+                Text('无数据')
+              }
+              .width('100%')
+            }
+            ForEach(this.examArray, (item: ExamItem, index) => {
               ListItem() {
                 Column() {
                   Text(item.name)
@@ -263,21 +262,23 @@ export default struct Exam {
                         if (subjectItem.markStatus !== 'end') {
                           Text('阅卷进度')
                             .fontColor($r('sys.color.font_emphasize'))
-                            .margin({
-                              right: $r('sys.float.ohos_id_elements_margin_horizontal_m')
-                            })
                             .onClick(() => {
                               this.examId = item.examId
                               this.subjectName = subjectItem.name
                               this.isShowMarkprogressSheet = true
                             })
-                          Text('处理问题卷')
-                            .fontColor($r('sys.color.font_emphasize'))
-                            .onClick(() => {
-                              this.examId = item.examId
-                              this.subjectName = subjectItem.name
-                              this.isShowDealquestionSheet = true
-                            })
+                          if (subjectItem.subjectiveQuestion.length > 0) {
+                            Text('处理问题卷')
+                              .fontColor($r('sys.color.font_emphasize'))
+                              .margin({
+                                left: $r('sys.float.ohos_id_elements_margin_horizontal_m')
+                              })
+                              .onClick(() => {
+                                this.examId = item.examId
+                                this.subjectName = subjectItem.name
+                                this.isShowDealquestionSheet = true
+                              })
+                          }
                         }
                         if (subjectItem.markStatus === 'end') {
                           Text('重启')
@@ -454,7 +455,7 @@ export default struct Exam {
                 .width('100%')
               }
               .margin({
-                top: $r('sys.float.ohos_id_elements_margin_vertical_m')
+                top: index === 0 ? 0 : $r('sys.float.ohos_id_elements_margin_vertical_m')
               })
             })
             if (this.endLoading) {
@@ -532,6 +533,10 @@ export default struct Exam {
       preferType: this.preferType,
       title: {
         title: '阅卷进度'
+      },
+      onDisappear: () => {
+        this.examId = ''
+        this.subjectName = ''
       }
     })
   }
