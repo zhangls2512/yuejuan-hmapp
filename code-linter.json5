@@ -10,7 +10,6 @@
     "plugin:@compatibility/all"
   ],
   "rules": {
-    "@typescript-eslint/await-thenable": "off",
     "@typescript-eslint/ban-types": "off",
     "@typescript-eslint/comma-dangle": "off",
     "@typescript-eslint/explicit-member-accessibility": "off",
