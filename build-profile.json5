@@ -14,18 +14,6 @@
         }
       },
       {
-        "name": "developerid",
-        "material": {
-          "storeFile": "D:/project/harmony/内部文件/发布签名材料/keystore.p12",
-          "storePassword": "0000001950FDDADD1F60392AAA8B0A125A6EC2BB0B18075B7DB386B3B2A50102CC2336DA7FCBDB8739",
-          "keyAlias": "release",
-          "keyPassword": "000000196D93879C6B3E51616D3E99523FA7A67D6C4832FBF5EF213DE74F2E41369AE3E4AC186A5F25",
-          "certpath": "D:/project/harmony/内部文件/发布签名材料/zhangxm-developerid.cer",
-          "profile": "D:/project/harmony/内部文件/发布签名材料/yuejuan-developerid.p7b",
-          "signAlg": "SHA256withECDSA"
-        }
-      },
-      {
         "name": "debug",
         "material": {
           "storeFile": "D:/project/harmony/内部文件/调试签名材料/keystore.p12",
